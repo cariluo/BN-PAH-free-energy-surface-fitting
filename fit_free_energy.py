@@ -40,8 +40,8 @@ N_SAMPLES = reference_params.n_samples
 N_STRIDE = reference_params.n_stride
 
 # Output directory
-RESULTS_DIR = Path("results")
-RESULTS_DIR.mkdir(exist_ok=True)
+RESULTS_DIR = Path("results") / DATA_DIR.name
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 # Read energies
 data = load_data(DATA_DIR, N_SAMPLES, N_STRIDE)
