@@ -11,6 +11,7 @@ from bn_pah_fes.plotting import (
     plot_delta_g_contour,
     plot_kde_surface,
     plot_energy_correlation,
+    plot_pbe0_autocorrelation,
     plot_singlet_triplet_gap_histogram,
     plot_fit_free_energy_history,
     plot_likelihood,
@@ -37,14 +38,16 @@ theory_label = THEORY_LABELS[DATA_DIR.name]
 parameter_sets = choose_parameters()
 reference_params = parameter_sets[0]
 N_SAMPLES = reference_params.n_samples
-N_STRIDE = reference_params.n_stride
 
 # Output directory
 RESULTS_DIR = Path("results") / DATA_DIR.name
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 # Read energies
-data = load_data(DATA_DIR, N_SAMPLES, N_STRIDE)
+data = load_data(DATA_DIR, N_SAMPLES)
+print(f"PBE0 ACF first zero-crossing: {data.stride} steps "
+      f"({data.stride * reference_params.time_step_fs:.2f} fs); using as stride")
+plot_pbe0_autocorrelation(data, RESULTS_DIR, reference_params.time_step_fs)
 q = data.q
 samples_in_fit = data.samples_in_fit
 print(f"Using {samples_in_fit} samples in the fitting")
