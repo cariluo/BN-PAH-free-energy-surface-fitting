@@ -421,6 +421,24 @@ def plot_coordinate_time_series(
     plt.close()
 
 
+def plot_pbe0_autocorrelation(data: EnergyData, results_dir: Path, time_step_fs: float) -> None:
+    """Plot the PBE0 ACF through at least its first zero-crossing."""
+    if not np.isfinite(time_step_fs) or time_step_fs <= 0:
+        raise ValueError("time_step_fs must be positive and finite.")
+    max_index = min(len(data.pbe0_acf), max(int(2000 / time_step_fs) + 1, data.stride + 1))
+    lag_time = np.arange(max_index) * time_step_fs
+    fig, ax = plt.subplots(figsize=(7, 4.5))
+    ax.plot(lag_time, data.pbe0_acf[:max_index], label="PBE0/def2-tzvp", lw=1.5)
+    ax.axhline(1 / np.e, color="gray", lw=1.0, ls="--", label=r"$1/e$")
+    ax.axhline(0, color="black", lw=0.8)
+    ax.axvline(data.stride * time_step_fs, color="tab:red", ls=":", label=f"Stride: {data.stride} steps")
+    ax.set(xlabel="Lag time (fs)", ylabel="Normalized autocorrelation")
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(results_dir / "energy_autocorrelation.png", dpi=300)
+    plt.close(fig)
+
+
 def plot_energy_correlation(
     data: EnergyData,
     results_dir: Path,

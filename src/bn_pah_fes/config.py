@@ -11,7 +11,7 @@ class Parameters:
     temperature: float = 300.0
     kB: float = 3.166811563e-6  # Hartree / K
     n_samples: int = 30000
-    n_stride: int = 775
+    time_step_fs: float = 0.48378
     fit_padding_factor: float = 1.0
     projection_padding_factor: float = 0.75
     q0_padding_factor: float = 1.0

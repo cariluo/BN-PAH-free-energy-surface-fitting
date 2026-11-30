@@ -20,6 +20,8 @@ class EnergyData:
     q0: np.ndarray
     idx_all: np.ndarray
     idx: np.ndarray
+    pbe0_acf: np.ndarray
+    stride: int
 
     @property
     def samples_in_fit(self) -> int:
@@ -41,28 +43,44 @@ def _load_energy_file(data_dir: Path, filename: str, n_samples: int) -> np.ndarr
     return values[:n_samples]
 
 
-def load_data(data_dir: Path, n_samples: int, n_acf: int) -> EnergyData:
+def autocorrelation(values: np.ndarray) -> np.ndarray:
+    """Compute the normalized, overlap-corrected ACF of a trajectory."""
+    values = np.asarray(values, dtype=float)
+    if values.ndim != 1 or len(values) < 2 or not np.all(np.isfinite(values)):
+        raise ValueError("PBE0 energies must contain at least two finite values in one column.")
+    fluctuations = values - values.mean()
+    if not np.any(fluctuations):
+        raise ValueError("PBE0 energies are constant; their autocorrelation is undefined.")
+    n = len(values)
+    corr = np.fft.irfft(np.abs(np.fft.rfft(fluctuations, n=2 * n)) ** 2, n=2 * n)[:n]
+    corr /= np.arange(n, 0, -1)
+    return corr / corr[0]
+
+
+def load_data(data_dir: Path, n_samples: int) -> EnergyData:
     """Load input energy trajectories and construct fitting coordinates."""
     if n_samples <= 0:
         raise ValueError("n_samples must be positive.")
-    if n_acf <= 0:
-        raise ValueError("n_acf must be positive.")
-
     E_pbe_all = _load_energy_file(data_dir, "PBE0_energies.txt", n_samples)
     qS_all = _load_energy_file(data_dir, "qS_energies.txt", n_samples)
     qT_all = _load_energy_file(data_dir, "qT_energies.txt", n_samples)
     S0_all = _load_energy_file(data_dir, "S0_energies.txt", n_samples)
 
-    E_pbe = E_pbe_all[::n_acf]
-    qS = qS_all[::n_acf]
-    qT = qT_all[::n_acf]
-    S0 = S0_all[::n_acf]
+    pbe0_acf = autocorrelation(E_pbe_all)
+    crossings = np.flatnonzero(pbe0_acf[1:] <= 0)
+    if not len(crossings):
+        raise ValueError("PBE0 autocorrelation does not reach zero; cannot determine a stride.")
+    stride = int(crossings[0] + 1)
+    E_pbe = E_pbe_all[::stride]
+    qS = qS_all[::stride]
+    qT = qT_all[::stride]
+    S0 = S0_all[::stride]
 
     q0_all = S0_all - E_pbe_all
     q0 = S0 - E_pbe
 
     idx_all = np.arange(len(E_pbe_all))
-    idx = idx_all[::n_acf]
+    idx = idx_all[::stride]
 
     return EnergyData(
         E_pbe_all=E_pbe_all,
@@ -77,4 +95,6 @@ def load_data(data_dir: Path, n_samples: int, n_acf: int) -> EnergyData:
         q0=q0,
         idx_all=idx_all,
         idx=idx,
+        pbe0_acf=pbe0_acf,
+        stride=stride,
     )
