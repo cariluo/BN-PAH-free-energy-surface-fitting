@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-DATA_DIR = Path("data/CC2")
+DATA_DIR = Path("data/SCAN")
 
 @dataclass(frozen=True)
 class Parameters:
