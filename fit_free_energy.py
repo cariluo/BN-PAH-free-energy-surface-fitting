@@ -142,8 +142,6 @@ for params in parameter_sets:
         GS_surface,
         GT_surface,
         params.beta,
-        qS_unpadded_bounds=(q[:, 1].min(), q[:, 1].max()),
-        qT_unpadded_bounds=(q[:, 2].min(), q[:, 2].max()),
         results_dir=model_results_dir,
         title=gap_profile_title,
     )
@@ -154,8 +152,6 @@ for params in parameter_sets:
             GS_full_analytic,
             GT_full_analytic,
             params.beta,
-            qS_unpadded_bounds=(q[:, 1].min(), q[:, 1].max()),
-            qT_unpadded_bounds=(q[:, 2].min(), q[:, 2].max()),
             results_dir=model_results_dir,
             title=f"{gap_profile_title} (analytic q0 projection)",
             filename="singlet_triplet_gap_profiles_analytic.png",
@@ -246,3 +242,4 @@ for params in parameter_sets:
 
 plot_likelihood(likelihood_histories, RESULTS_DIR)
 plot_likelihood_convergence(likelihood_histories, RESULTS_DIR)
+

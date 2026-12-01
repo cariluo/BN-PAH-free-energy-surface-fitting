@@ -135,37 +135,10 @@ def _project_gap_profile(
     qT_grid: np.ndarray,
     surface_data: np.ndarray,
     beta: float,
-    qS_unpadded_bounds: tuple[float, float] | None = None,
-    qT_unpadded_bounds: tuple[float, float] | None = None,
     n_gap_points: int | None = None,
     n_integration_points: int | None = None,
-) -> tuple[np.ndarray, np.ndarray] | tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Project a 2D surface onto q=qS-qT.
-
-    Omitting both unpadded bounds preserves the original two-value return
-    convention.  Supplying bounds additionally returns the padded-region
-    Boltzmann-weight fraction.
-    """
-    if (qS_unpadded_bounds is None) != (qT_unpadded_bounds is None):
-        raise ValueError(
-            "Specify both qS_unpadded_bounds and qT_unpadded_bounds, or neither."
-        )
-    legacy_return = qS_unpadded_bounds is None
-    if legacy_return:
-        qS_unpadded_bounds = (float(qS_grid.min()), float(qS_grid.max()))
-        qT_unpadded_bounds = (float(qT_grid.min()), float(qT_grid.max()))
-
-    qS_unpadded_min, qS_unpadded_max = qS_unpadded_bounds
-    qT_unpadded_min, qT_unpadded_max = qT_unpadded_bounds
-
-    if (
-        qS_unpadded_min < qS_grid.min()
-        or qS_unpadded_max > qS_grid.max()
-        or qT_unpadded_min < qT_grid.min()
-        or qT_unpadded_max > qT_grid.max()
-    ):
-        raise ValueError("Unpadded bounds must lie within the surface grid.")
-
+) -> tuple[np.ndarray, np.ndarray]:
+    """Project a 2D surface onto q=qS-qT."""
     gap_min = qS_grid.min() - qT_grid.max()
     gap_max = qS_grid.max() - qT_grid.min()
     n_gap_points = n_gap_points or max(len(qS_grid), len(qT_grid))
@@ -176,7 +149,6 @@ def _project_gap_profile(
     # Omit endpoints, whose allowed qbar intervals have zero width.
     gap_grid = np.linspace(gap_min, gap_max, n_gap_points + 2)[1:-1]
     projected_free_energy = np.empty_like(gap_grid)
-    extra_weight_fraction = np.empty_like(gap_grid)
 
     for index, gap in enumerate(gap_grid):
         # Full interval allowed by the padded surface rectangle.
@@ -201,41 +173,8 @@ def _project_gap_profile(
         )
         projected_free_energy[index] = -log_Z_padded / beta
 
-        # Portion of that interval inside the original, unpadded qS/qT rectangle.
-        qbar_in_min = max(
-            qbar_padded_min,
-            qS_unpadded_min - 0.5 * gap,
-            qT_unpadded_min + 0.5 * gap,
-        )
-        qbar_in_max = min(
-            qbar_padded_max,
-            qS_unpadded_max - 0.5 * gap,
-            qT_unpadded_max + 0.5 * gap,
-        )
+    return gap_grid, projected_free_energy
 
-        log_Z_in = _log_projected_boltzmann_weight(
-            qS_grid,
-            qT_grid,
-            surface_data,
-            beta,
-            gap,
-            qbar_in_min,
-            qbar_in_max,
-            n_integration_points,
-        )
-
-        # f_extra = (Z_padded - Z_in) / Z_padded.
-        # expm1 is stable when the extrapolated contribution is small.
-        if np.isneginf(log_Z_in):
-            extra_weight_fraction[index] = 1.0
-        else:
-            extra_weight_fraction[index] = -np.expm1(
-                log_Z_in - log_Z_padded
-            )
-
-    if legacy_return:
-        return gap_grid, projected_free_energy
-    return gap_grid, projected_free_energy, extra_weight_fraction
 
 MODEL_TITLE_LABELS = {
     "harmonic": r"$\mathrm{P}_2$",
@@ -252,37 +191,13 @@ def plot_singlet_triplet_gap_profiles(
     GS_surface: np.ndarray,
     GT_surface: np.ndarray,
     beta: float,
-    qS_unpadded_bounds: tuple[float, float] | None = None,
-    qT_unpadded_bounds: tuple[float, float] | None = None,
     results_dir: Path = Path("."),
     title: str = "Singlet and triplet gap profiles",
     filename: str = "singlet_triplet_gap_profiles.png",
 ) -> None:
-    """Plot gap profiles and the padded-region contribution to each projection."""
-    if (qS_unpadded_bounds is None) != (qT_unpadded_bounds is None):
-        raise ValueError(
-            "Specify both qS_unpadded_bounds and qT_unpadded_bounds, or neither."
-        )
-    if qS_unpadded_bounds is None:
-        qS_unpadded_bounds = (float(qS_grid.min()), float(qS_grid.max()))
-        qT_unpadded_bounds = (float(qT_grid.min()), float(qT_grid.max()))
-
-    q_gap, GS_gap, GS_extra_fraction = _project_gap_profile(
-        qS_grid,
-        qT_grid,
-        GS_surface,
-        beta,
-        qS_unpadded_bounds,
-        qT_unpadded_bounds,
-    )
-    q_gap_GT, GT_gap, GT_extra_fraction = _project_gap_profile(
-        qS_grid,
-        qT_grid,
-        GT_surface,
-        beta,
-        qS_unpadded_bounds,
-        qT_unpadded_bounds,
-    )
+    """Plot singlet and triplet free-energy profiles along the gap."""
+    q_gap, GS_gap = _project_gap_profile(qS_grid, qT_grid, GS_surface, beta)
+    q_gap_GT, GT_gap = _project_gap_profile(qS_grid, qT_grid, GT_surface, beta)
     if not np.allclose(q_gap, q_gap_GT):
         raise RuntimeError("Singlet and triplet gap grids do not match.")
 
@@ -292,19 +207,7 @@ def plot_singlet_triplet_gap_profiles(
         GS_gap[GS_minimum_index] - GT_gap[GT_minimum_index]
     )
 
-    print(
-        "Extrapolated projection weight at profile minima: "
-        f"singlet={100 * GS_extra_fraction[GS_minimum_index]:.2f}%, "
-        f"triplet={100 * GT_extra_fraction[GT_minimum_index]:.2f}%"
-    )
-
-    fig, (ax_profile, ax_extra) = plt.subplots(
-        2,
-        1,
-        figsize=(8, 8),
-        sharex=True,
-        gridspec_kw={"height_ratios": [3, 1], "hspace": 0.08},
-    )
+    fig, ax_profile = plt.subplots(figsize=(8, 6))
 
     ax_profile.plot(
         _to_ev(q_gap),
@@ -357,39 +260,8 @@ def plot_singlet_triplet_gap_profiles(
     ax_profile.legend(fontsize=20)
     ax_profile.set_title(title, fontsize=24)
 
-    ax_extra.plot(
-        _to_ev(q_gap),
-        100 * GS_extra_fraction,
-        linewidth=2,
-        label="Singlet",
-    )
-    ax_extra.plot(
-        _to_ev(q_gap),
-        100 * GT_extra_fraction,
-        linestyle="--",
-        linewidth=2,
-        label="Triplet",
-    )
-    ax_extra.scatter(
-        _to_ev(q_gap[GS_minimum_index]),
-        100 * GS_extra_fraction[GS_minimum_index],
-        color="red",
-        edgecolor="black",
-        zorder=5,
-    )
-    ax_extra.scatter(
-        _to_ev(q_gap[GT_minimum_index]),
-        100 * GT_extra_fraction[GT_minimum_index],
-        color="red",
-        edgecolor="black",
-        zorder=5,
-    )
-    ax_extra.axhline(50, color="gray", linestyle=":", linewidth=1)
-    ax_extra.set_ylim(0, 100)
-    ax_extra.set_xlabel(r"$q=q_S-q_T$ (eV)", fontsize=30)
-    ax_extra.set_ylabel("Extra\nweight (%)", fontsize=18)
-    ax_extra.tick_params(axis="both", labelsize=18)
-    ax_extra.grid(axis="y", alpha=0.25)
+    ax_profile.set_xlabel(r"$q=q_S-q_T$ (eV)", fontsize=30)
+    fig.tight_layout()
 
     fig.savefig(
         results_dir / filename,
@@ -900,3 +772,4 @@ def plot_delta_g_contour(
     plt.savefig(results_dir / filename, dpi=300, bbox_inches="tight")
     plt.close()
     print(f"Saved {results_dir / filename}")
+
