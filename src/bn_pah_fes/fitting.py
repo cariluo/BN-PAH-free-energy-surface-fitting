@@ -29,9 +29,44 @@ class FitResult:
     optimization_result: object
     optimization_history: list[float]
     free_energy_history: list[float]
+    n_grid: int | None = None
 
 
-def _integration_grid(q_scaled: np.ndarray, params: Parameters):
+def _select_n_grid(q_scaled: np.ndarray, params: Parameters) -> int:
+    """Select an integration grid using the narrowest sampled direction.
+
+    This is a resolution heuristic, not a convergence guarantee. The maximum
+    prevents an accidental cubic increase in memory and computational cost.
+    """
+    if params.n_grid is not None:
+        if not isinstance(params.n_grid, (int, np.integer)) or params.n_grid < 2:
+            raise ValueError("n_grid must be an integer of at least 2 or None.")
+        return int(params.n_grid)
+    if params.fit_padding_factor < 0:
+        raise ValueError("fit_padding_factor must be nonnegative.")
+    if len(q_scaled) < 4:
+        raise ValueError("Automatic grid selection requires at least 4 samples.")
+    covariance = np.cov(q_scaled, rowvar=False, ddof=0)
+    eigenvalues = np.linalg.eigvalsh(covariance)
+    if not np.all(np.isfinite(eigenvalues)) or eigenvalues[0] <= 1e-12:
+        raise ValueError("Automatic grid selection requires three nondegenerate coordinates.")
+    narrow_width = np.sqrt(eigenvalues[0])
+    box_width = np.max(np.ptp(q_scaled, axis=0)) * (1 + 2 * params.fit_padding_factor)
+    # At least 50 points, with axis spacing no more than 2.5 narrow-direction
+    # standard deviations. The factor is empirical and should be checked by
+    # repeating a fit on a finer grid for sensitive analyses.
+    n_grid = max(50, int(np.ceil(box_width / (2.5 * narrow_width))) + 1)
+    if n_grid > 150:
+        raise ValueError(
+            f"Automatic integration grid would require n_grid={n_grid}, above "
+            "the limit of 150. Inspect correlations and outliers; to proceed "
+            "with a chosen grid, set Parameters(n_grid=...). Grid memory grows "
+            "as n_grid cubed."
+        )
+    return n_grid
+
+
+def _integration_grid(q_scaled: np.ndarray, params: Parameters, n_grid: int):
     """Construct the 3D integration grid and its logarithmic weights."""
     q_min = np.min(q_scaled, axis=0)
     q_max = np.max(q_scaled, axis=0)
@@ -39,16 +74,16 @@ def _integration_grid(q_scaled: np.ndarray, params: Parameters):
     box_min = q_min - padding
     box_max = q_max + padding
 
-    q1_grid = np.linspace(box_min[0], box_max[0], params.n_grid)
-    q2_grid = np.linspace(box_min[1], box_max[1], params.n_grid)
-    q3_grid = np.linspace(box_min[2], box_max[2], params.n_grid)
+    q1_grid = np.linspace(box_min[0], box_max[0], n_grid)
+    q2_grid = np.linspace(box_min[1], box_max[1], n_grid)
+    q3_grid = np.linspace(box_min[2], box_max[2], n_grid)
     dq1 = q1_grid[1] - q1_grid[0]
     dq2 = q2_grid[1] - q2_grid[0]
     dq3 = q3_grid[1] - q3_grid[0]
 
-    w1 = np.ones(params.n_grid) * dq1
-    w2 = np.ones(params.n_grid) * dq2
-    w3 = np.ones(params.n_grid) * dq3
+    w1 = np.ones(n_grid) * dq1
+    w2 = np.ones(n_grid) * dq2
+    w3 = np.ones(n_grid) * dq3
     w1[[0, -1]] *= 0.5
     w2[[0, -1]] *= 0.5
     w3[[0, -1]] *= 0.5
@@ -144,6 +179,8 @@ def fit_free_energy(
     q = data.q
     q_mean = np.mean(q, axis=0)
     q_std = np.std(q, axis=0)
+    if not np.all(np.isfinite(q)) or np.any(q_std <= 0):
+        raise ValueError("Fitting coordinates must be finite and have nonzero variance.")
     q_scaled = (q - q_mean) / q_std
 
     if params.model == "squared_cubic":
@@ -169,8 +206,11 @@ def fit_free_energy(
     else:
         raise ValueError(f"Unknown free-energy model: {params.model}")
 
+    n_grid = _select_n_grid(q_scaled, params)
+    print(f"Integration grid:  {n_grid} points per axis "
+          f"({'automatic' if params.n_grid is None else 'manual'})")
     X_integration, log_integration_weights = _integration_grid(
-        q_scaled, params
+        q_scaled, params, n_grid
     )
 
     def negative_log_likelihood(theta):
@@ -267,4 +307,5 @@ def fit_free_energy(
         optimization_result=result,
         optimization_history=optimization_history,
         free_energy_history=free_energy_history,
+        n_grid=n_grid,
     )

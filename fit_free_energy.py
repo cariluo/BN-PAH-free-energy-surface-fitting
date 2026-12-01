@@ -92,7 +92,7 @@ for params in parameter_sets:
 
     output_data = np.column_stack([data.idx, q[:, 0], q[:, 1], q[:, 2], DeltaG_PBE])
     np.savetxt(
-        model_results_dir / f"DeltaG_PBE_n_grid_{params.n_grid}_fit_padding_factor_{params.fit_padding_factor}.txt",
+        model_results_dir / f"DeltaG_PBE_n_grid_{fit_result.n_grid}_fit_padding_factor_{params.fit_padding_factor}.txt",
         output_data,
         fmt=["%d", "%.10e", "%.10e", "%.10e", "%.10e"],
         header="index q0 qS qT DeltaG_PBE_Hartree",
@@ -242,4 +242,5 @@ for params in parameter_sets:
 
 plot_likelihood(likelihood_histories, RESULTS_DIR)
 plot_likelihood_convergence(likelihood_histories, RESULTS_DIR)
+
 

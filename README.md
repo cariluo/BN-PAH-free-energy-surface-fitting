@@ -106,6 +106,8 @@ The PBE0 autocorrelation plot is saved as `results/<theory>/energy_autocorrelati
 
 The ACF subtracts the mean, uses an FFT with zero padding, corrects for the number of overlapping pairs, and is normalized to 1 at zero lag. The stride is determined from the data rather than set manually. The first zero-crossing is a practical sampling choice; it does not guarantee statistically independent samples, especially for other coordinates.
 
+The fit automatically chooses the number of points per axis in its 3D normalization grid. It standardizes the sampled coordinates, finds the smallest standard deviation along any correlated direction, and chooses a grid whose largest axis spacing is at most 2.5 times that width, with at least 50 points per axis. The selected size is printed and included in the output filename. This is a heuristic, not a guarantee of a converged fit: check sensitive results by repeating the fit with a finer grid and comparing the fitted surfaces. Automatic selection stops if the estimate exceeds 150 points per axis or the coordinates are degenerate; memory and runtime grow roughly with the cube of the grid size. To choose a grid manually, set `n_grid` in `Parameters` in `src/bn_pah_fes/config.py` to an integer, for example `100`; the default `None` enables automatic selection. The surface plotting grids are configured separately.
+
 The time axis assumes consecutive input values are separated by `time_step_fs = 0.48378` fs, set in `Parameters` in `src/bn_pah_fes/config.py`. Change it if your saved trajectory has a different spacing. This setting affects the reported time and plot, not the stride in steps. Constant, nonfinite, or too-short PBE0 trajectories cannot define this ACF; if no zero-crossing is found, the analysis stops with an error rather than choosing an arbitrary stride.
 
 ## Notes
@@ -139,3 +141,4 @@ Parameters(
     initialization="squared_quadratic_fit",
 )
 ```
+

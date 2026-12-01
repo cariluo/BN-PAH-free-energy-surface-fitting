@@ -15,7 +15,7 @@ class Parameters:
     fit_padding_factor: float = 1.0
     projection_padding_factor: float = 0.75
     q0_padding_factor: float = 1.0
-    n_grid: int = 50
+    n_grid: int | None = None  # None selects the integration grid automatically
     n_grid_surface = round(150 * (1 + 2 * projection_padding_factor))
     n_q0 = round(150 * (1 + 2 * q0_padding_factor))
     model: Literal[
@@ -39,3 +39,4 @@ class Parameters:
     @property
     def beta(self) -> float:
         return 1.0 / self.kBT
+
