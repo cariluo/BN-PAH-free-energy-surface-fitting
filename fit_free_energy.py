@@ -30,6 +30,7 @@ THEORY_LABELS = {
     "CC2": "CC2/def2-tzvp",
     "ADC2": "ADC2/def2-tzvp",
     "PBE0": "PBE0/def2-tzvp",
+    "SCAN": "SCAN/def2-tzvp",
 }
 
 theory_label = THEORY_LABELS[DATA_DIR.name]
