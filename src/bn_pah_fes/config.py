@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-DATA_DIR = Path("data/SCAN")
+DATA_DIR = Path("data/ADC2")
 
 @dataclass(frozen=True)
 class Parameters:
@@ -15,7 +15,7 @@ class Parameters:
     fit_padding_factor: float = 1.0
     projection_padding_factor: float = 0.75
     q0_padding_factor: float = 1.0
-    n_grid: int | None = None  # None selects the integration grid automatically
+    n_grid: int | None = None # None selects the integration grid automatically
     n_grid_surface = round(150 * (1 + 2 * projection_padding_factor))
     n_q0 = round(150 * (1 + 2 * q0_padding_factor))
     model: Literal[
