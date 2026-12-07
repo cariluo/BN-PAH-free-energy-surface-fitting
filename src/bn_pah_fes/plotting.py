@@ -261,6 +261,7 @@ def plot_singlet_triplet_gap_profiles(
     ax_profile.set_title(title, fontsize=24)
 
     ax_profile.set_xlabel(r"$q=q_S-q_T$ (eV)", fontsize=30)
+    ax_profile.set_xlim(-2.0, 2.0)
     fig.tight_layout()
 
     fig.savefig(
