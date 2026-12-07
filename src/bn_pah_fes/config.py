@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-DATA_DIR = Path("data/ADC2")
+DATA_DIR = Path("data/revM11")
 
 @dataclass(frozen=True)
 class Parameters:
@@ -13,7 +13,7 @@ class Parameters:
     n_samples: int = 30000
     time_step_fs: float = 0.48378
     fit_padding_factor: float = 1.0
-    projection_padding_factor: float = 0.75
+    projection_padding_factor: float = 2.0
     q0_padding_factor: float = 1.0
     n_grid: int | None = None # None selects the integration grid automatically
     n_grid_surface = round(150 * (1 + 2 * projection_padding_factor))
