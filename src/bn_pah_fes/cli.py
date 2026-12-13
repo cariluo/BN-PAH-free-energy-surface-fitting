@@ -1,6 +1,6 @@
 from collections.abc import Callable
 
-from .config import Parameters, THEORY_LABELS
+from .config import Parameters, THEORY_DATA_DIRS, THEORY_LABELS
 
 
 MODEL_CHOICES = (
@@ -21,7 +21,7 @@ def choose_theory(
     choices = tuple(THEORY_LABELS)
     output_fn("Select level of theory:")
     for index, choice in enumerate(choices, start=1):
-        output_fn(f"  {index}. {THEORY_LABELS[choice]} (data/{choice})")
+        output_fn(f"  {index}. {THEORY_LABELS[choice]} ({THEORY_DATA_DIRS[choice]})")
     while True:
         selection = input_fn("Choice [1]: ").strip()
         if not selection:

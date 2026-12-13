@@ -13,6 +13,13 @@ def test_choose_theory_reprompts_and_selects_exactly_one():
     assert any("data/ADC2" in line for line in output)
 
 
+def test_choose_theory_displays_nested_tddft_paths():
+    output = []
+    choose_theory(input_fn=lambda prompt: "", output_fn=output.append)
+    for functional in ("PBE0", "revM11", "SCAN"):
+        assert any(f"data/TDDFT/{functional}" in line for line in output)
+
+
 def test_choose_parameters_defaults_to_harmonic():
     output = []
     parameter_sets = choose_parameters(input_fn=lambda prompt: "", output_fn=output.append)
