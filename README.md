@@ -27,7 +27,7 @@ python -c "import numpy, scipy, matplotlib; print('Installation successful')"
 
 ## Data
 
-A `data/` directory is already included in the repository. Place the four input energy files in a folder named for the level of theory, then select that theory when running the script:
+A `data/` directory is already included in the repository. Place the four input energy files in the directory for the selected level of theory. TDDFT functionals are nested under `data/TDDFT/`; the other levels have directories directly under `data/`:
 
 ```text
 BN-PAH-free-energy-surface-fitting/
@@ -35,14 +35,20 @@ BN-PAH-free-energy-surface-fitting/
 ├── pyproject.toml
 ├── README.md
 └── data/
-    └── CC2/  # example level of theory
-        ├── PBE0_energies.txt
-        ├── qS_energies.txt
-        ├── qT_energies.txt
-        └── S0_energies.txt
+    ├── eom-ccsdft/
+    ├── CC2/
+    ├── ADC2/
+    └── TDDFT/
+        ├── PBE0/
+        │   ├── PBE0_energies.txt
+        │   ├── qS_energies.txt
+        │   ├── qT_energies.txt
+        │   └── S0_energies.txt
+        ├── revM11/
+        └── SCAN/
 ```
 
-Each file should contain one energy value per trajectory step, with matching lengths.
+Each theory directory should contain the four files shown for PBE0 above. Each file should contain one energy value per trajectory step, with matching lengths.
 
 The large data files are intentionally not included in the GitHub repository. The `data/` directory is provided so the files can be placed there immediately after cloning the repository.
 
@@ -89,7 +95,7 @@ python fit_free_energy.py
 
 First choose one level of theory from the numbered menu: `eom-ccsdft`, `CC2`, `ADC2`, `PBE0`, `SCAN`, or `revM11`. Press Enter to select `eom-ccsdft`. Then select one or more models by entering their numbers separated by commas. Every selected model uses the chosen theory's data.
 
-The script reads input files from `data/<theory>/` and creates `results/<theory>/` for the output. Folder names are case-sensitive. Model-specific results are placed in subfolders named for each model.
+For PBE0, revM11, and SCAN, the script reads input files from `data/TDDFT/<theory>/`. For eom-ccsdft, CC2, and ADC2, it reads from `data/<theory>/`. It creates `results/<theory>/` for the output. Folder names are case-sensitive. Model-specific results are placed in subfolders named for each model.
 
 The PBE0 autocorrelation plot is saved as `results/<theory>/energy_autocorrelation.png`. Other shared plots are saved in the same folder, and model-specific results in `results/<theory>/<model>/`.
 

@@ -24,10 +24,10 @@ from bn_pah_fes.surfaces import (
     calculate_surfaces,
     find_surface_minima,
 )
-from bn_pah_fes.config import THEORY_LABELS
+from bn_pah_fes.config import THEORY_DATA_DIRS, THEORY_LABELS
 
 theory = choose_theory()
-DATA_DIR = Path("data") / theory
+DATA_DIR = THEORY_DATA_DIRS[theory]
 theory_label = THEORY_LABELS[theory]
 print(f"Selected level of theory: {theory_label} ({DATA_DIR})")
 

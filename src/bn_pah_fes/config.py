@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 THEORY_LABELS = {
@@ -9,6 +10,13 @@ THEORY_LABELS = {
     "SCAN": "SCAN/def2-tzvp",
     "revM11": "revM11/def2-tzvp",
 }
+
+# Paths are relative to the repository root, like the results directory.
+THEORY_DATA_DIRS = {
+    theory: Path("data") / ("TDDFT" if theory in {"PBE0", "revM11", "SCAN"} else "") / theory
+    for theory in THEORY_LABELS
+}
+
 
 @dataclass(frozen=True)
 class Parameters:
