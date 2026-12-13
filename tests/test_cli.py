@@ -1,4 +1,16 @@
-from bn_pah_fes.cli import choose_parameters
+from bn_pah_fes.cli import choose_parameters, choose_theory
+
+
+def test_choose_theory_defaults_to_eom_ccsdft():
+    assert choose_theory(input_fn=lambda prompt: "", output_fn=lambda line: None) == "eom-ccsdft"
+
+
+def test_choose_theory_reprompts_and_selects_exactly_one():
+    responses = iter(["0", "2,3", "7", "3"])
+    output = []
+    assert choose_theory(input_fn=lambda prompt: next(responses), output_fn=output.append) == "ADC2"
+    assert sum(line.startswith("Invalid choice:") for line in output) == 3
+    assert any("data/ADC2" in line for line in output)
 
 
 def test_choose_parameters_defaults_to_harmonic():

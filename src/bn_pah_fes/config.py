@@ -1,8 +1,14 @@
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Literal
 
-DATA_DIR = Path("data/eom-ccsdft")
+THEORY_LABELS = {
+    "eom-ccsdft": "EOM-CCSD(fT)/def2-svp",
+    "CC2": "CC2/def2-tzvp",
+    "ADC2": "ADC2/def2-tzvp",
+    "PBE0": "PBE0/def2-tzvp",
+    "SCAN": "SCAN/def2-tzvp",
+    "revM11": "revM11/def2-tzvp",
+}
 
 @dataclass(frozen=True)
 class Parameters:

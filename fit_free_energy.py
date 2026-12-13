@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import numpy as np
-from bn_pah_fes.cli import choose_parameters
+from bn_pah_fes.cli import choose_parameters, choose_theory
 from bn_pah_fes.data import load_data
 from bn_pah_fes.fitting import fit_free_energy
 from bn_pah_fes.kde import calculate_kde_surface
@@ -24,18 +24,12 @@ from bn_pah_fes.surfaces import (
     calculate_surfaces,
     find_surface_minima,
 )
-from bn_pah_fes.config import DATA_DIR
+from bn_pah_fes.config import THEORY_LABELS
 
-THEORY_LABELS = {
-    "CC2": "CC2/def2-tzvp",
-    "ADC2": "ADC2/def2-tzvp",
-    "PBE0": "PBE0/def2-tzvp",
-    "SCAN": "SCAN/def2-tzvp",
-    "revM11": "revM11/def2-tzvp",
-    "eom-ccsdft": "EOM-CCSD(fT)/def2-svp",
-}
-
-theory_label = THEORY_LABELS[DATA_DIR.name]
+theory = choose_theory()
+DATA_DIR = Path("data") / theory
+theory_label = THEORY_LABELS[theory]
+print(f"Selected level of theory: {theory_label} ({DATA_DIR})")
 
 # Parameters
 parameter_sets = choose_parameters()
@@ -43,7 +37,7 @@ reference_params = parameter_sets[0]
 N_SAMPLES = reference_params.n_samples
 
 # Output directory
-RESULTS_DIR = Path("results") / DATA_DIR.name
+RESULTS_DIR = Path("results") / theory
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 # Read energies

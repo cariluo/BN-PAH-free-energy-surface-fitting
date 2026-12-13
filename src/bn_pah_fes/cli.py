@@ -1,6 +1,6 @@
 from collections.abc import Callable
 
-from .config import Parameters
+from .config import Parameters, THEORY_LABELS
 
 
 MODEL_CHOICES = (
@@ -11,6 +11,28 @@ MODEL_CHOICES = (
     "squared_quadratic_plus_cubic",
 )
 INITIALIZATION_CHOICES = ("default", "squared_quadratic_fit")
+
+
+def choose_theory(
+    input_fn: Callable[[str], str] = input,
+    output_fn: Callable[[str], None] = print,
+) -> str:
+    """Select one level of theory, defaulting to EOM-CCSD(fT)."""
+    choices = tuple(THEORY_LABELS)
+    output_fn("Select level of theory:")
+    for index, choice in enumerate(choices, start=1):
+        output_fn(f"  {index}. {THEORY_LABELS[choice]} (data/{choice})")
+    while True:
+        selection = input_fn("Choice [1]: ").strip()
+        if not selection:
+            return choices[0]
+        try:
+            index = int(selection)
+            if 1 <= index <= len(choices):
+                return choices[index - 1]
+        except ValueError:
+            pass
+        output_fn(f"Invalid choice: {selection!r}. Enter one number from 1 to {len(choices)}.")
 
 
 def _choose_options(
