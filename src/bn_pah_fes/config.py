@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-DATA_DIR = Path("data/revM11")
+DATA_DIR = Path("data/eom-ccsdft")
 
 @dataclass(frozen=True)
 class Parameters:
