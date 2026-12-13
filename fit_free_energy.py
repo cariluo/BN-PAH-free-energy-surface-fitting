@@ -32,6 +32,7 @@ THEORY_LABELS = {
     "PBE0": "PBE0/def2-tzvp",
     "SCAN": "SCAN/def2-tzvp",
     "revM11": "revM11/def2-tzvp",
+    "eom-ccsdft": "EOM-CCSD(fT)/def2-svp",
 }
 
 theory_label = THEORY_LABELS[DATA_DIR.name]
