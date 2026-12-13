@@ -27,7 +27,7 @@ python -c "import numpy, scipy, matplotlib; print('Installation successful')"
 
 ## Data
 
-A `data/` directory is already included in the repository. Place the four input energy files in the selected theory folder. Set `DATA_DIR` in `src/bn_pah_fes/config.py` to `data/CC2`, `data/ADC2`, or `data/PBE0`:
+A `data/` directory is already included in the repository. Place the four input energy files in a folder named for the level of theory, then select that theory when running the script:
 
 ```text
 BN-PAH-free-energy-surface-fitting/
@@ -35,7 +35,7 @@ BN-PAH-free-energy-surface-fitting/
 ├── pyproject.toml
 ├── README.md
 └── data/
-    └── CC2/  # example selected by DATA_DIR
+    └── CC2/  # example level of theory
         ├── PBE0_energies.txt
         ├── qS_energies.txt
         ├── qT_energies.txt
@@ -87,7 +87,9 @@ Then run the analysis from the repository directory with:
 python fit_free_energy.py
 ```
 
-The script reads input files from `DATA_DIR` and creates `results/<theory>/` for the output. Model-specific results are placed in subfolders named for each model.
+First choose one level of theory from the numbered menu: `eom-ccsdft`, `CC2`, `ADC2`, `PBE0`, `SCAN`, or `revM11`. Press Enter to select `eom-ccsdft`. Then select one or more models by entering their numbers separated by commas. Every selected model uses the chosen theory's data.
+
+The script reads input files from `data/<theory>/` and creates `results/<theory>/` for the output. Folder names are case-sensitive. Model-specific results are placed in subfolders named for each model.
 
 The PBE0 autocorrelation plot is saved as `results/<theory>/energy_autocorrelation.png`. Other shared plots are saved in the same folder, and model-specific results in `results/<theory>/<model>/`.
 
