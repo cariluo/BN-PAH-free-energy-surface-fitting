@@ -6,6 +6,7 @@ matplotlib.use("Agg")
 
 from bn_pah_fes.plotting import (
     plot_likelihood,
+    _rms_deviation_about_mean,
     plot_likelihood_convergence,
     plot_singlet_triplet_gap_profiles,
 )
@@ -67,3 +68,13 @@ def test_gap_profiles_mark_both_projected_minima(tmp_path, monkeypatch):
     assert (x, y) == (0.98, 0.98)
     assert annotation_kwargs["ha"] == "right"
     assert r"$G_S^{\min} - G_T^{\min} = $" in annotation
+    assert r"$\mathrm{RMS}_{\perp} = $" in annotation
+
+
+def test_rms_deviation_about_mean_removes_profile_offset():
+    profile_separation = np.array([1.0, 3.0, 5.0])
+
+    assert np.isclose(
+        _rms_deviation_about_mean(profile_separation),
+        np.sqrt(8.0 / 3.0),
+    )

@@ -26,11 +26,18 @@ COLORBAR_SHRINK = 0.7
 COLORBAR_PAD = 0.1
 MINIMUM_ANNOTATION_FONTSIZE = 30
 HARTREE_TO_EV = 27.211386245988
+GAP_PROFILE_X_LIMITS_EV = (-2.0, 2.0)
 
 
 def _to_ev(values: np.ndarray | float | list[float]) -> np.ndarray:
     """Convert scalar or array-like Hartree values to electronvolts for plotting."""
     return np.asarray(values) * HARTREE_TO_EV
+
+
+def _rms_deviation_about_mean(values: np.ndarray) -> float:
+    """Return the RMS deviation of values after removing their mean."""
+    values = np.asarray(values, dtype=float)
+    return float(np.sqrt(np.mean((values - values.mean()) ** 2)))
 
 
 def _minimum_is_in_grid(
@@ -206,6 +213,18 @@ def plot_singlet_triplet_gap_profiles(
     minimum_energy_difference = (
         GS_gap[GS_minimum_index] - GT_gap[GT_minimum_index]
     )
+    q_gap_ev = _to_ev(q_gap)
+    displayed_profile_mask = (
+        (GAP_PROFILE_X_LIMITS_EV[0] <= q_gap_ev)
+        & (q_gap_ev <= GAP_PROFILE_X_LIMITS_EV[1])
+    )
+    if not np.any(displayed_profile_mask):
+        raise RuntimeError("No gap-profile points lie within the displayed interval.")
+
+    profile_separation = (
+        GS_gap[displayed_profile_mask] - GT_gap[displayed_profile_mask]
+    )
+    rms_deviation = _rms_deviation_about_mean(profile_separation)
 
     fig, ax_profile = plt.subplots(figsize=(8, 6))
 
@@ -248,7 +267,9 @@ def plot_singlet_triplet_gap_profiles(
         0.98,
         (
             r"$G_S^{\min} - G_T^{\min} = $"
-            f"{_to_ev(minimum_energy_difference):.4f} eV"
+            f"{_to_ev(minimum_energy_difference):.4f} eV\n"
+            r"$\mathrm{RMS}_{\perp} = $"
+            f"{_to_ev(rms_deviation):.4f} eV"
         ),
         transform=ax_profile.transAxes,
         ha="right",
@@ -261,7 +282,7 @@ def plot_singlet_triplet_gap_profiles(
     ax_profile.set_title(title, fontsize=24)
 
     ax_profile.set_xlabel(r"$q=q_S-q_T$ (eV)", fontsize=30)
-    ax_profile.set_xlim(-2.0, 2.0)
+    ax_profile.set_xlim(*GAP_PROFILE_X_LIMITS_EV)
     ax_profile.set_ylim(5.0, 12.0)
     fig.tight_layout()
 
