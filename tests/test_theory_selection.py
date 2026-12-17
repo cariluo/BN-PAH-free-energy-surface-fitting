@@ -31,6 +31,5 @@ def test_selected_theory_drives_input_and_output(monkeypatch, tmp_path, theory, 
         raise StopAfterLoading
 
     monkeypatch.setattr(data, "load_data", check_data_path)
-    script = Path(__file__).resolve().parents[1] / "fit_free_energy.py"
     with pytest.raises(StopAfterLoading):
-        runpy.run_path(str(script), run_name="__main__")
+        runpy.run_module("bn_pah_fes.__main__", run_name="__main__")
