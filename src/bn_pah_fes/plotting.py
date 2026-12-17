@@ -34,10 +34,36 @@ def _to_ev(values: np.ndarray | float | list[float]) -> np.ndarray:
     return np.asarray(values) * HARTREE_TO_EV
 
 
-def _rms_deviation_about_mean(values: np.ndarray) -> float:
-    """Return the RMS deviation of values after removing their mean."""
-    values = np.asarray(values, dtype=float)
-    return float(np.sqrt(np.mean((values - values.mean()) ** 2)))
+def _thermally_weighted_rms_deviation(
+    GS_gap: np.ndarray,
+    GT_gap: np.ndarray,
+    beta: float,
+) -> float:
+    """Return the thermally weighted RMS deviation from a constant gap."""
+    GS_gap = np.asarray(GS_gap, dtype=float)
+    GT_gap = np.asarray(GT_gap, dtype=float)
+    if GS_gap.shape != GT_gap.shape:
+        raise ValueError("GS_gap and GT_gap must have the same shape.")
+    if not np.isfinite(beta) or beta <= 0.0:
+        raise ValueError("beta must be positive and finite.")
+
+    log_weights = logsumexp(
+        np.stack(
+            (
+                -beta * (GS_gap - GS_gap.min()),
+                -beta * (GT_gap - GT_gap.min()),
+            )
+        ),
+        axis=0,
+    )
+    log_weights -= logsumexp(log_weights)
+    weights = np.exp(log_weights)
+
+    profile_separation = GS_gap - GT_gap
+    mean_separation = np.sum(weights * profile_separation)
+    return float(
+        np.sqrt(np.sum(weights * (profile_separation - mean_separation) ** 2))
+    )
 
 
 def _minimum_is_in_grid(
@@ -221,10 +247,11 @@ def plot_singlet_triplet_gap_profiles(
     if not np.any(displayed_profile_mask):
         raise RuntimeError("No gap-profile points lie within the displayed interval.")
 
-    profile_separation = (
-        GS_gap[displayed_profile_mask] - GT_gap[displayed_profile_mask]
+    nw_rms = _thermally_weighted_rms_deviation(
+        GS_gap[displayed_profile_mask],
+        GT_gap[displayed_profile_mask],
+        beta,
     )
-    rms_deviation = _rms_deviation_about_mean(profile_separation)
 
     fig, ax_profile = plt.subplots(figsize=(8, 6))
 
@@ -268,8 +295,8 @@ def plot_singlet_triplet_gap_profiles(
         (
             r"$G_S^{\min} - G_T^{\min} = $"
             f"{_to_ev(minimum_energy_difference):.4f} eV\n"
-            r"$\mathrm{RMS}_{\perp} = $"
-            f"{_to_ev(rms_deviation):.4f} eV"
+            r"$N_{\mathrm{wRMS}} = $"
+            f"{_to_ev(nw_rms):.4f} eV"
         ),
         transform=ax_profile.transAxes,
         ha="right",

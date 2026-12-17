@@ -6,7 +6,7 @@ matplotlib.use("Agg")
 
 from bn_pah_fes.plotting import (
     plot_likelihood,
-    _rms_deviation_about_mean,
+    _thermally_weighted_rms_deviation,
     plot_likelihood_convergence,
     plot_singlet_triplet_gap_profiles,
 )
@@ -68,13 +68,21 @@ def test_gap_profiles_mark_both_projected_minima(tmp_path, monkeypatch):
     assert (x, y) == (0.98, 0.98)
     assert annotation_kwargs["ha"] == "right"
     assert r"$G_S^{\min} - G_T^{\min} = $" in annotation
-    assert r"$\mathrm{RMS}_{\perp} = $" in annotation
+    assert r"$N_{\mathrm{wRMS}} = $" in annotation
 
 
-def test_rms_deviation_about_mean_removes_profile_offset():
-    profile_separation = np.array([1.0, 3.0, 5.0])
+def test_thermally_weighted_rms_is_zero_for_parallel_profiles():
+    GS_gap = np.array([0.0, 0.5, 1.5])
+    GT_gap = GS_gap + 0.7
 
     assert np.isclose(
-        _rms_deviation_about_mean(profile_separation),
-        np.sqrt(8.0 / 3.0),
+        _thermally_weighted_rms_deviation(GS_gap, GT_gap, beta=2.0),
+        0.0,
     )
+
+
+def test_thermally_weighted_rms_downweights_high_energy_gap_variation():
+    GS_gap = np.array([0.0, 10.0])
+    GT_gap = np.array([0.0, 11.0])
+
+    assert _thermally_weighted_rms_deviation(GS_gap, GT_gap, beta=1.0) < 0.01
