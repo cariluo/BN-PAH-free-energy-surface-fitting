@@ -68,6 +68,7 @@ def test_gap_profiles_mark_both_projected_minima(tmp_path, monkeypatch):
     assert (x, y) == (0.98, 0.98)
     assert annotation_kwargs["ha"] == "right"
     assert r"$G_S^{\min} - G_T^{\min} = $" in annotation
+    assert r"$\mathrm{RMS}_{\perp} = $" in annotation
 
 
 def test_rms_deviation_about_mean_removes_profile_offset():
