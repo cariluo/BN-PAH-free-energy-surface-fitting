@@ -2,6 +2,8 @@ import matplotlib
 import numpy as np
 from matplotlib.axes import Axes
 
+from bn_pah_fes.data import EnergyData
+
 matplotlib.use("Agg")
 
 from bn_pah_fes.plotting import (
@@ -9,6 +11,7 @@ from bn_pah_fes.plotting import (
     plot_likelihood,
     plot_likelihood_convergence,
     plot_singlet_triplet_gap_profiles,
+    plot_singlet_triplet_gap_time_series,
 )
 
 
@@ -85,3 +88,26 @@ def test_thermally_weighted_rms_downweights_high_energy_gap_variation():
     GT_gap = np.array([0.0, 11.0])
 
     assert _thermally_weighted_rms_deviation(GS_gap, GT_gap, beta=1.0) < 0.01
+
+
+def test_singlet_triplet_gap_time_series(tmp_path):
+    data = EnergyData(
+        E_pbe_all=np.array([0.0, 0.0, 0.0]),
+        E_pbe=np.array([0.0, 0.0]),
+        qS_all=np.array([0.10, 0.20, 0.30]),
+        qS=np.array([0.10, 0.30]),
+        qT_all=np.array([0.05, 0.10, 0.15]),
+        qT=np.array([0.05, 0.15]),
+        S0_all=np.array([0.0, 0.0, 0.0]),
+        S0=np.array([0.0, 0.0]),
+        q0_all=np.array([0.0, 0.0, 0.0]),
+        q0=np.array([0.0, 0.0]),
+        idx_all=np.array([0, 1, 2]),
+        idx=np.array([0, 2]),
+        pbe0_acf=np.array([1.0, 0.0]),
+        stride=2,
+    )
+
+    plot_singlet_triplet_gap_time_series(data, tmp_path)
+
+    assert (tmp_path / "singlet_triplet_gap_time_series.png").is_file()

@@ -24,6 +24,7 @@ def main() -> None:
         plot_pbe0_autocorrelation,
         plot_singlet_triplet_gap_histogram,
         plot_singlet_triplet_gap_profiles,
+        plot_singlet_triplet_gap_time_series,
     )
     from bn_pah_fes.surfaces import (
         calculate_G0_harmonic_analytic,
@@ -58,6 +59,7 @@ def main() -> None:
 
     # Plot coordinate trajectories
     plot_coordinate_time_series(data, RESULTS_DIR)
+    plot_singlet_triplet_gap_time_series(data, RESULTS_DIR)
 
     # Plot correlation between q0 and qS coordinates
     plot_energy_correlation(data, RESULTS_DIR)
