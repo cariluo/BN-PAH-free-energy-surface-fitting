@@ -328,18 +328,22 @@ def plot_coordinate_time_series(
 def plot_singlet_triplet_gap_time_series(
     data: EnergyData,
     results_dir: Path,
+    time_step_fs: float,
 ) -> None:
-    """Plot the instantaneous singlet-triplet gap along the trajectory."""
+    """Plot the instantaneous singlet-triplet gap versus trajectory time."""
+    if not np.isfinite(time_step_fs) or time_step_fs <= 0:
+        raise ValueError("time_step_fs must be positive and finite.")
+
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.scatter(
-        data.idx_all,
+        data.idx_all * time_step_fs / 1000,
         _to_ev(data.qS_all - data.qT_all),
         s=2,
         alpha=0.6,
         label="All trajectory steps",
     )
     ax.scatter(
-        data.idx,
+        data.idx * time_step_fs / 1000,
         _to_ev(data.qS - data.qT),
         s=18,
         color="tab:red",
@@ -347,7 +351,7 @@ def plot_singlet_triplet_gap_time_series(
         zorder=3,
     )
     ax.axhline(0.0, color="black", linewidth=0.8)
-    ax.set_xlabel("Trajectory step", fontsize=20)
+    ax.set_xlabel("Time (ps)", fontsize=20)
     ax.set_ylabel(r"$q_S-q_T$ (eV)", fontsize=20)
     ax.tick_params(axis="both", labelsize=14)
     ax.legend(fontsize=16)
