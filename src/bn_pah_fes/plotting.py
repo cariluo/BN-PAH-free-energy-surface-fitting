@@ -325,6 +325,41 @@ def plot_coordinate_time_series(
     plt.close()
 
 
+def plot_singlet_triplet_gap_time_series(
+    data: EnergyData,
+    results_dir: Path,
+) -> None:
+    """Plot the instantaneous singlet-triplet gap along the trajectory."""
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.scatter(
+        data.idx_all,
+        _to_ev(data.qS_all - data.qT_all),
+        s=2,
+        alpha=0.6,
+        label="All trajectory steps",
+    )
+    ax.scatter(
+        data.idx,
+        _to_ev(data.qS - data.qT),
+        s=18,
+        color="tab:red",
+        label="Subsampled frames",
+        zorder=3,
+    )
+    ax.axhline(0.0, color="black", linewidth=0.8)
+    ax.set_xlabel("Trajectory step", fontsize=20)
+    ax.set_ylabel(r"$q_S-q_T$ (eV)", fontsize=20)
+    ax.tick_params(axis="both", labelsize=14)
+    ax.legend()
+    fig.tight_layout()
+    fig.savefig(
+        results_dir / "singlet_triplet_gap_time_series.png",
+        dpi=300,
+        bbox_inches="tight",
+    )
+    plt.close(fig)
+
+
 def plot_pbe0_autocorrelation(
     data: EnergyData, results_dir: Path, time_step_fs: float
 ) -> None:
