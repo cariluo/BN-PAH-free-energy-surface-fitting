@@ -32,8 +32,6 @@ class Parameters:
     projection_padding_factor: float = 2.0
     q0_padding_factor: float = 1.0
     n_grid: int | None = None  # None selects the integration grid automatically
-    n_grid_surface = round(150 * (1 + 2 * projection_padding_factor))
-    n_q0 = round(150 * (1 + 2 * q0_padding_factor))
     model: Literal[
         "squared_cubic",
         "squared_quadratic",
@@ -42,6 +40,16 @@ class Parameters:
         "harmonic",
     ] = "squared_cubic"
     initialization: Literal["default", "squared_quadratic_fit"] = "default"
+
+    @property
+    def n_grid_surface(self) -> int:
+        """Number of points per surface axis, derived from projection padding."""
+        return round(150 * (1 + 2 * self.projection_padding_factor))
+
+    @property
+    def n_q0(self) -> int:
+        """Number of q0 integration points, derived from q0 padding."""
+        return round(150 * (1 + 2 * self.q0_padding_factor))
 
     @property
     def plot_padding_factor(self) -> float:
