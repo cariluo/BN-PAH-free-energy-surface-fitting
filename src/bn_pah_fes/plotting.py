@@ -350,7 +350,7 @@ def plot_singlet_triplet_gap_time_series(
     ax.set_xlabel("Trajectory step", fontsize=20)
     ax.set_ylabel(r"$q_S-q_T$ (eV)", fontsize=20)
     ax.tick_params(axis="both", labelsize=14)
-    ax.legend()
+    ax.legend(fontsize=16)
     fig.tight_layout()
     fig.savefig(
         results_dir / "singlet_triplet_gap_time_series.png",
