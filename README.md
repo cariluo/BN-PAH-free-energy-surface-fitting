@@ -90,7 +90,7 @@ S0_energies.txt
 Then run the analysis from the repository directory with:
 
 ```bash
-python fit_free_energy.py
+bn-pah-fes
 ```
 
 First choose one level of theory from the numbered menu: `eom-ccsdft`, `CC2`, `ADC2`, `PBE0`, `SCAN`, or `revM11`. Press Enter to select `eom-ccsdft`. Then select one or more models by entering their numbers separated by commas. Every selected model uses the chosen theory's data.
@@ -101,7 +101,7 @@ The PBE0 autocorrelation plot is saved as `results/<theory>/energy_autocorrelati
 
 ## Workflow
 
-`fit_free_energy.py` performs the following steps:
+`bn-pah-fes` performs the following steps:
 
 1. Reads PBE0, S0, S1, and T1-related energy-coordinate trajectories.
 2. Computes the normalized PBE0 energy autocorrelation using the first `n_samples` values and chooses the first positive lag where it is zero or negative as the stride. The script prints that lag in steps and femtoseconds and saves an ACF plot.
