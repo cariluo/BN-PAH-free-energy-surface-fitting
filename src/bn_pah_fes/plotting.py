@@ -7,8 +7,6 @@ from scipy.special import logsumexp
 from .data import EnergyData
 from .kde import KDEResult
 
-
-
 # Shared 3D surface plotting parameters.
 SURFACE_FIGSIZE = (9, 7)
 SURFACE_VIEW = (30, -60)
@@ -61,9 +59,7 @@ def _thermally_weighted_rms_deviation(
 
     profile_separation = GS_gap - GT_gap
     mean_separation = np.sum(weights * profile_separation)
-    return float(
-        np.sqrt(np.sum(weights * (profile_separation - mean_separation) ** 2))
-    )
+    return float(np.sqrt(np.sum(weights * (profile_separation - mean_separation) ** 2)))
 
 
 def _minimum_is_in_grid(
@@ -73,10 +69,7 @@ def _minimum_is_in_grid(
 ) -> bool:
     """Return whether a continuous minimum lies within the surface grid."""
     qS_minimum, qT_minimum, _ = minimum
-    return (
-        QS.min() <= qS_minimum <= QS.max()
-        and QT.min() <= qT_minimum <= QT.max()
-    )
+    return QS.min() <= qS_minimum <= QS.max() and QT.min() <= qT_minimum <= QT.max()
 
 
 def _bilinear_interpolate(
@@ -116,14 +109,12 @@ def _bilinear_interpolate(
     qS_weight = (qS_values - qS_lower) / (qS_upper - qS_lower)
     qT_weight = (qT_values - qT_lower) / (qT_upper - qT_lower)
 
-    lower_values = (
-        (1.0 - qT_weight) * surface_data[qS_indices - 1, qT_indices - 1]
-        + qT_weight * surface_data[qS_indices - 1, qT_indices]
-    )
-    upper_values = (
-        (1.0 - qT_weight) * surface_data[qS_indices, qT_indices - 1]
-        + qT_weight * surface_data[qS_indices, qT_indices]
-    )
+    lower_values = (1.0 - qT_weight) * surface_data[
+        qS_indices - 1, qT_indices - 1
+    ] + qT_weight * surface_data[qS_indices - 1, qT_indices]
+    upper_values = (1.0 - qT_weight) * surface_data[
+        qS_indices, qT_indices - 1
+    ] + qT_weight * surface_data[qS_indices, qT_indices]
     return (1.0 - qS_weight) * lower_values + qS_weight * upper_values
 
 
@@ -142,12 +133,8 @@ def _log_projected_boltzmann_weight(
         return -np.inf
 
     qbar_grid = np.linspace(qbar_min, qbar_max, n_integration_points)
-    qS_values = np.clip(
-        qbar_grid + 0.5 * gap, qS_grid.min(), qS_grid.max()
-    )
-    qT_values = np.clip(
-        qbar_grid - 0.5 * gap, qT_grid.min(), qT_grid.max()
-    )
+    qS_values = np.clip(qbar_grid + 0.5 * gap, qS_grid.min(), qS_grid.max())
+    qT_values = np.clip(qbar_grid - 0.5 * gap, qT_grid.min(), qT_grid.max())
     surface_values = _bilinear_interpolate(
         qS_grid,
         qT_grid,
@@ -175,9 +162,7 @@ def _project_gap_profile(
     gap_min = qS_grid.min() - qT_grid.max()
     gap_max = qS_grid.max() - qT_grid.min()
     n_gap_points = n_gap_points or max(len(qS_grid), len(qT_grid))
-    n_integration_points = n_integration_points or max(
-        len(qS_grid), len(qT_grid)
-    )
+    n_integration_points = n_integration_points or max(len(qS_grid), len(qT_grid))
 
     # Omit endpoints, whose allowed qbar intervals have zero width.
     gap_grid = np.linspace(gap_min, gap_max, n_gap_points + 2)[1:-1]
@@ -236,13 +221,10 @@ def plot_singlet_triplet_gap_profiles(
 
     GS_minimum_index = np.argmin(GS_gap)
     GT_minimum_index = np.argmin(GT_gap)
-    minimum_energy_difference = (
-        GS_gap[GS_minimum_index] - GT_gap[GT_minimum_index]
-    )
+    minimum_energy_difference = GS_gap[GS_minimum_index] - GT_gap[GT_minimum_index]
     q_gap_ev = _to_ev(q_gap)
-    displayed_profile_mask = (
-        (GAP_PROFILE_X_LIMITS_EV[0] <= q_gap_ev)
-        & (q_gap_ev <= GAP_PROFILE_X_LIMITS_EV[1])
+    displayed_profile_mask = (GAP_PROFILE_X_LIMITS_EV[0] <= q_gap_ev) & (
+        q_gap_ev <= GAP_PROFILE_X_LIMITS_EV[1]
     )
     if not np.any(displayed_profile_mask):
         raise RuntimeError("No gap-profile points lie within the displayed interval.")
@@ -327,7 +309,7 @@ def plot_coordinate_time_series(
     results_dir: Path,
 ) -> None:
     """Plot all and subsampled q0, qS, and qT trajectories."""
-    fig, axes = plt.subplots(3, 1, figsize=(10, 8), sharex=True)
+    _, axes = plt.subplots(3, 1, figsize=(10, 8), sharex=True)
     axes[0].scatter(data.idx_all, _to_ev(data.q0_all), s=2, label="All")
     axes[0].scatter(data.idx, _to_ev(data.q0), s=16, label="Subsampled")
     axes[0].set_ylabel(r"$q_0$ (eV)", fontsize=30)
@@ -343,17 +325,26 @@ def plot_coordinate_time_series(
     plt.close()
 
 
-def plot_pbe0_autocorrelation(data: EnergyData, results_dir: Path, time_step_fs: float) -> None:
+def plot_pbe0_autocorrelation(
+    data: EnergyData, results_dir: Path, time_step_fs: float
+) -> None:
     """Plot the PBE0 ACF through at least its first zero-crossing."""
     if not np.isfinite(time_step_fs) or time_step_fs <= 0:
         raise ValueError("time_step_fs must be positive and finite.")
-    max_index = min(len(data.pbe0_acf), max(int(2000 / time_step_fs) + 1, data.stride + 1))
+    max_index = min(
+        len(data.pbe0_acf), max(int(2000 / time_step_fs) + 1, data.stride + 1)
+    )
     lag_time = np.arange(max_index) * time_step_fs
     fig, ax = plt.subplots(figsize=(7, 4.5))
     ax.plot(lag_time, data.pbe0_acf[:max_index], label="PBE0/def2-tzvp", lw=1.5)
     ax.axhline(1 / np.e, color="gray", lw=1.0, ls="--", label=r"$1/e$")
     ax.axhline(0, color="black", lw=0.8)
-    ax.axvline(data.stride * time_step_fs, color="tab:red", ls=":", label=f"Stride: {data.stride} steps")
+    ax.axvline(
+        data.stride * time_step_fs,
+        color="tab:red",
+        ls=":",
+        label=f"Stride: {data.stride} steps",
+    )
     ax.set(xlabel="Lag time (fs)", ylabel="Normalized autocorrelation")
     ax.legend()
     fig.tight_layout()
@@ -382,7 +373,7 @@ def plot_energy_correlation(
         _to_ev(x_fit),
         _to_ev(slope * x_fit + intercept),
         linewidth=2,
-        label=fr"$r = {np.corrcoef(data.q0, data.qS)[0, 1]:.4f}$",
+        label=rf"$r = {np.corrcoef(data.q0, data.qS)[0, 1]:.4f}$",
     )
 
     plt.xlabel(r"$q_0$ (eV)", fontsize=30)
@@ -392,7 +383,6 @@ def plot_energy_correlation(
     plt.tight_layout()
     plt.savefig(results_dir / "q0_qS_correlation.png", dpi=300, bbox_inches="tight")
     plt.close()
-
 
 
 def plot_singlet_triplet_gap_histogram(
@@ -468,6 +458,7 @@ def plot_singlet_triplet_gap_histogram(
     )
     plt.close()
 
+
 def plot_fit_free_energy_history(
     history: list[float],
     results_dir: Path,
@@ -492,7 +483,6 @@ def plot_fit_free_energy_history(
         bbox_inches="tight",
     )
     plt.close()
-
 
 
 def plot_likelihood(
@@ -534,6 +524,7 @@ def plot_likelihood(
     )
     plt.close()
 
+
 def plot_likelihood_convergence(
     histories: dict[str, tuple[list[float], float]],
     results_dir: Path,
@@ -574,6 +565,7 @@ def plot_likelihood_convergence(
         bbox_inches="tight",
     )
     plt.close()
+
 
 def plot_kde_surface(
     data: EnergyData,
@@ -628,7 +620,7 @@ def plot_kde_surface(
         ax=ax,
         shrink=COLORBAR_SHRINK,
         pad=COLORBAR_PAD,
-        #label=r"$-k_BT\ln P(q_S,q_T)$ (eV)",
+        # label=r"$-k_BT\ln P(q_S,q_T)$ (eV)",
     )
     plt.tight_layout()
     plt.savefig(results_dir / "KDE.png", dpi=300)
@@ -689,8 +681,8 @@ def plot_3d_free_energy_surface(
     if minimum is not None:
         qS_minimum, qT_minimum, G_minimum = minimum
         minimum_label = (
-            fr"Min: ($q_S$, $q_T$) = "
-            fr"({_to_ev(qS_minimum):.4f}, {_to_ev(qT_minimum):.4f}) eV"
+            rf"Min: ($q_S$, $q_T$) = "
+            rf"({_to_ev(qS_minimum):.4f}, {_to_ev(qT_minimum):.4f}) eV"
         )
         ax.text2D(
             0.02,
@@ -734,7 +726,7 @@ def plot_3d_free_energy_surface(
         shrink=COLORBAR_SHRINK,
         pad=COLORBAR_PAD,
     )
-    #cbar.set_label(zlabel)
+    # cbar.set_label(zlabel)
     cbar.ax.tick_params(labelsize=AXIS_TICK_FONTSIZE)
     plt.tight_layout()
     plt.savefig(results_dir / filename, dpi=300)
@@ -776,8 +768,8 @@ def plot_delta_g_contour(
     if minimum is not None:
         qS_minimum, qT_minimum, _ = minimum
         minimum_label = (
-            fr"Continuous minimum: ($q_S$, $q_T$) = "
-            fr"({_to_ev(qS_minimum):.4f}, {_to_ev(qT_minimum):.4f}) eV"
+            rf"Continuous minimum: ($q_S$, $q_T$) = "
+            rf"({_to_ev(qS_minimum):.4f}, {_to_ev(qT_minimum):.4f}) eV"
         )
         plt.gca().text(
             0.02,
@@ -822,4 +814,3 @@ def plot_delta_g_contour(
     plt.savefig(results_dir / filename, dpi=300, bbox_inches="tight")
     plt.close()
     print(f"Saved {results_dir / filename}")
-

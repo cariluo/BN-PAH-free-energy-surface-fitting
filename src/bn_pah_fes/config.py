@@ -13,7 +13,9 @@ THEORY_LABELS = {
 
 # Paths are relative to the repository root, like the results directory.
 THEORY_DATA_DIRS = {
-    theory: Path("data") / ("TDDFT" if theory in {"PBE0", "revM11", "SCAN"} else "") / theory
+    theory: Path("data")
+    / ("TDDFT" if theory in {"PBE0", "revM11", "SCAN"} else "")
+    / theory
     for theory in THEORY_LABELS
 }
 
@@ -29,7 +31,7 @@ class Parameters:
     fit_padding_factor: float = 1.0
     projection_padding_factor: float = 2.0
     q0_padding_factor: float = 1.0
-    n_grid: int | None = None # None selects the integration grid automatically
+    n_grid: int | None = None  # None selects the integration grid automatically
     n_grid_surface = round(150 * (1 + 2 * projection_padding_factor))
     n_q0 = round(150 * (1 + 2 * q0_padding_factor))
     model: Literal[
@@ -53,4 +55,3 @@ class Parameters:
     @property
     def beta(self) -> float:
         return 1.0 / self.kBT
-

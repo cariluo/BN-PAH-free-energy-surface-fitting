@@ -1,12 +1,12 @@
 import matplotlib
-from matplotlib.axes import Axes
 import numpy as np
+from matplotlib.axes import Axes
 
 matplotlib.use("Agg")
 
 from bn_pah_fes.plotting import (
-    plot_likelihood,
     _thermally_weighted_rms_deviation,
+    plot_likelihood,
     plot_likelihood_convergence,
     plot_singlet_triplet_gap_profiles,
 )
@@ -23,7 +23,6 @@ def test_likelihood_plots_multiple_models(tmp_path):
 
     assert (tmp_path / "likelihood.png").is_file()
     assert (tmp_path / "likelihood_convergence.png").is_file()
-
 
 
 def test_gap_profiles_mark_both_projected_minima(tmp_path, monkeypatch):

@@ -8,12 +8,12 @@ from .config import Parameters
 from .fitting import FitResult
 from .polynomial import (
     free_energy,
+    harmonic_basis,
     harmonic_free_energy,
     harmonic_gradient,
     polynomial,
     polynomial_basis,
     polynomial_gradient,
-    harmonic_basis,
     squared_polynomial_gradient,
     squared_quadratic_gradient,
     squared_quadratic_plus_cubic_free_energy,
@@ -120,12 +120,7 @@ def calculate_G0_harmonic_analytic(
 
     # Write G_PBE(q0, qS, qT) + q0 as a*x**2 + b*x + c in
     # x = (q0 - q0_mean) / q0_std.
-    linear_q0 = (
-        theta[1]
-        + theta[7] * qS_scaled
-        + theta[8] * qT_scaled
-        + q0_std
-    )
+    linear_q0 = theta[1] + theta[7] * qS_scaled + theta[8] * qT_scaled + q0_std
     constant = (
         theta[0]
         + theta[2] * qS_scaled
@@ -136,9 +131,7 @@ def calculate_G0_harmonic_analytic(
         + q0_mean
     )
     completed_square = constant - linear_q0**2 / (4.0 * q0_curvature)
-    log_prefactor = np.log(q0_std) + 0.5 * np.log(
-        np.pi / (params.beta * q0_curvature)
-    )
+    log_prefactor = np.log(q0_std) + 0.5 * np.log(np.pi / (params.beta * q0_curvature))
 
     G0 = completed_square - params.kBT * log_prefactor
 
@@ -184,11 +177,13 @@ def calculate_G0(
     for index, (qS_value, qT_value) in enumerate(
         zip(qS_values.ravel(), qT_values.ravel())
     ):
-        points = np.column_stack([
-            q0_grid,
-            np.full(len(q0_grid), qS_value),
-            np.full(len(q0_grid), qT_value),
-        ])
+        points = np.column_stack(
+            [
+                q0_grid,
+                np.full(len(q0_grid), qS_value),
+                np.full(len(q0_grid), qT_value),
+            ]
+        )
         points_scaled = (points - fit_result.q_mean) / fit_result.q_std
         G_PBE = evaluate_free_energy(
             fit_result.theta,
@@ -210,11 +205,13 @@ def calculate_q0_integrand(
 ) -> np.ndarray:
     """Calculate the q0 integrand used in the G0 numerical integration."""
     basis, evaluate_free_energy, _ = _model_functions(params)
-    points = np.column_stack([
-        q0_grid,
-        np.full(len(q0_grid), qS_value),
-        np.full(len(q0_grid), qT_value),
-    ])
+    points = np.column_stack(
+        [
+            q0_grid,
+            np.full(len(q0_grid), qS_value),
+            np.full(len(q0_grid), qT_value),
+        ]
+    )
     points_scaled = (points - fit_result.q_mean) / fit_result.q_std
 
     G_PBE = evaluate_free_energy(
@@ -250,11 +247,13 @@ def calculate_G0_gradient(
     for index, (qS_value, qT_value) in enumerate(
         zip(qS_values.ravel(), qT_values.ravel())
     ):
-        points = np.column_stack([
-            q0_grid,
-            np.full(len(q0_grid), qS_value),
-            np.full(len(q0_grid), qT_value),
-        ])
+        points = np.column_stack(
+            [
+                q0_grid,
+                np.full(len(q0_grid), qS_value),
+                np.full(len(q0_grid), qT_value),
+            ]
+        )
         points_scaled = (points - fit_result.q_mean) / fit_result.q_std
         X = basis(points_scaled)
         G_PBE = evaluate_free_energy(fit_result.theta, X)
@@ -283,9 +282,9 @@ def _surface_value_and_gradient(
 ) -> tuple[float, np.ndarray]:
     """Evaluate one surface and its gradient at a single (qS, qT) point."""
     qS, qT = point
-    G0 = float(calculate_G0(
-        np.array([qS]), np.array([qT]), q0_grid, fit_result, params
-    )[0])
+    G0 = float(
+        calculate_G0(np.array([qS]), np.array([qT]), q0_grid, fit_result, params)[0]
+    )
     gradient = calculate_G0_gradient(
         np.array([qS]), np.array([qT]), q0_grid, fit_result, params
     )[0]
@@ -312,10 +311,13 @@ def _find_surface_minimum(
         "GT": surface_result.GT_surface,
     }[surface]
     initial_index = np.unravel_index(np.argmin(surface_data), surface_data.shape)
-    initial_guess = np.array([
-        surface_result.QS[initial_index],
-        surface_result.QT[initial_index],
-    ])
+    initial_guess = np.array(
+        [
+            surface_result.QS[initial_index],
+            surface_result.QT[initial_index],
+        ]
+    )
+
     def objective(point):
         value, _ = _surface_value_and_gradient(
             point, surface, surface_result.q0_grid, fit_result, params
@@ -354,9 +356,7 @@ def find_surface_minima(
         surface_result = calculate_surfaces(fit_result, q, params)
 
     return {
-        surface: _find_surface_minimum(
-            surface, fit_result, surface_result, params
-        )
+        surface: _find_surface_minimum(surface, fit_result, surface_result, params)
         for surface in ("G0", "GS", "GT")
     }
 
@@ -371,12 +371,8 @@ def calculate_surfaces(
     qT_min, qT_max = q[:, 2].min(), q[:, 2].max()
     qS_pad = params.projection_padding_factor * (qS_max - qS_min)
     qT_pad = params.projection_padding_factor * (qT_max - qT_min)
-    qS_grid = np.linspace(
-        qS_min - qS_pad, qS_max + qS_pad, params.n_grid_surface
-    )
-    qT_grid = np.linspace(
-        qT_min - qT_pad, qT_max + qT_pad, params.n_grid_surface
-    )
+    qS_grid = np.linspace(qS_min - qS_pad, qS_max + qS_pad, params.n_grid_surface)
+    qT_grid = np.linspace(qT_min - qT_pad, qT_max + qT_pad, params.n_grid_surface)
 
     q0_min, q0_max = q[:, 0].min(), q[:, 0].max()
     q0_pad = params.q0_padding_factor * (q0_max - q0_min)

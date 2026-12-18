@@ -10,10 +10,20 @@ from bn_pah_fes.surfaces import (
 
 
 def _harmonic_fit_result() -> FitResult:
-    theta = np.array([
-        0.7, -0.2, 0.3, -0.4, 1.8,
-        0.6, 0.9, 0.2, -0.15, 0.1,
-    ])
+    theta = np.array(
+        [
+            0.7,
+            -0.2,
+            0.3,
+            -0.4,
+            1.8,
+            0.6,
+            0.9,
+            0.2,
+            -0.15,
+            0.1,
+        ]
+    )
     return FitResult(
         theta=theta,
         q_mean=np.array([0.4, -0.2, 0.1]),
@@ -36,7 +46,10 @@ def test_finite_analytic_harmonic_projection_matches_quadrature() -> None:
 
     numerical = calculate_G0(qS, qT, q0_grid, fit_result, params)
     analytic = calculate_G0_harmonic_analytic(
-        qS, qT, fit_result, params,
+        qS,
+        qT,
+        fit_result,
+        params,
         q0_bounds=(q0_grid[0], q0_grid[-1]),
     )
 

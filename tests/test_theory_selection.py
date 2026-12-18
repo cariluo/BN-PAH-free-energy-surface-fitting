@@ -1,22 +1,26 @@
-from pathlib import Path
 import runpy
+from pathlib import Path
 
 import pytest
 
 from bn_pah_fes.config import Parameters
 
 
-@pytest.mark.parametrize("theory, input_dir", [
-    ("eom-ccsdft", "data/eom-ccsdft"),
-    ("CC2", "data/CC2"),
-    ("ADC2", "data/ADC2"),
-    ("PBE0", "data/TDDFT/PBE0"),
-    ("revM11", "data/TDDFT/revM11"),
-    ("SCAN", "data/TDDFT/SCAN"),
-])
-def test_selected_theory_drives_input_and_output(monkeypatch, tmp_path, theory, input_dir):
-    import bn_pah_fes.cli as cli
-    import bn_pah_fes.data as data
+@pytest.mark.parametrize(
+    "theory, input_dir",
+    [
+        ("eom-ccsdft", "data/eom-ccsdft"),
+        ("CC2", "data/CC2"),
+        ("ADC2", "data/ADC2"),
+        ("PBE0", "data/TDDFT/PBE0"),
+        ("revM11", "data/TDDFT/revM11"),
+        ("SCAN", "data/TDDFT/SCAN"),
+    ],
+)
+def test_selected_theory_drives_input_and_output(
+    monkeypatch, tmp_path, theory, input_dir
+):
+    from bn_pah_fes import cli, data
 
     class StopAfterLoading(Exception):
         pass
