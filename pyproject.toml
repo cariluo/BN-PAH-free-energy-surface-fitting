@@ -19,6 +19,7 @@ bn-pah-fes = "bn_pah_fes.__main__:main"
 [project.optional-dependencies]
 test = [
     "pytest>=7",
+    "ruff>=0.8",
 ]
 
 [tool.setuptools.packages.find]
