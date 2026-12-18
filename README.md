@@ -25,94 +25,72 @@ The project dependencies (NumPy, SciPy, and Matplotlib) are specified in `pyproj
 python -c "import numpy, scipy, matplotlib; print('Installation successful')"
 ```
 
-## Data
+## Input data
 
-A `data/` directory is already included in the repository. Place the four input energy files in the directory for the selected level of theory. TDDFT functionals are nested under `data/TDDFT/`; the other levels have directories directly under `data/`:
+The analysis uses four one-column trajectories for each selected level of theory. Put them in the selected theory directory. TDDFT functionals are nested under `data/TDDFT/`; the other levels are directly under `data/`:
 
 ```text
 BN-PAH-free-energy-surface-fitting/
-├── fit_free_energy.py
-├── pyproject.toml
-├── README.md
-└── data/
-    ├── eom-ccsdft/
-    ├── CC2/
-    ├── ADC2/
-    └── TDDFT/
-        ├── PBE0/
-        │   ├── PBE0_energies.txt
-        │   ├── qS_energies.txt
-        │   ├── qT_energies.txt
-        │   └── S0_energies.txt
-        ├── revM11/
-        └── SCAN/
+├── data/
+│   ├── eom-ccsdft/
+│   ├── CC2/
+│   ├── ADC2/
+│   └── TDDFT/
+│       ├── PBE0/
+│       │   ├── PBE0_energies.txt
+│       │   ├── qS_energies.txt
+│       │   ├── qT_energies.txt
+│       │   └── S0_energies.txt
+│       ├── revM11/
+│       └── SCAN/
 ```
 
-Each theory directory should contain the four files shown for PBE0 above. Each file should contain one energy value per trajectory step, with matching lengths.
+| File | Quantity used by the workflow | Units |
+| --- | --- | --- |
+| `PBE0_energies.txt` | PBE0 reference-energy trajectory. It defines the autocorrelation-based sampling stride and is used with `S0_energies.txt` to construct \(q_0 = S_0 - E_\mathrm{PBE0}\). The filename remains `PBE0_energies.txt` for every theory directory because this reference trajectory is used throughout the workflow. | Hartree |
+| `S0_energies.txt` | Ground-state energy trajectory, \(S_0\). | Hartree |
+| `qS_energies.txt` | Singlet energy coordinate, \(q_S\). | Hartree |
+| `qT_energies.txt` | Triplet energy coordinate, \(q_T\). | Hartree |
 
-The large data files are intentionally not included in the GitHub repository. The `data/` directory is provided so the files can be placed there immediately after cloning the repository.
+Each file must contain one finite value per trajectory step. The four trajectories must have matching lengths and be time-aligned. The code reads the first `n_samples` values (30,000 by default).
+
+The large trajectory files are intentionally not included in the GitHub repository. The directory layout above describes where to place them after cloning.
 
 ## Running
 
-After cloning the repository and installing the dependencies, make sure the terminal is currently inside the `BN-PAH-free-energy-surface-fitting` directory. You can check your location with:
+Install the package, then run the analysis from a directory whose relative `data/` layout matches the one above—normally the repository root:
 
 ```bash
-pwd
+python -m pip install -e .
+bn-pah-fes
 ```
 
-The directory should end with:
-
-```text
-BN-PAH-free-energy-surface-fitting
-```
-
-If you are not already there, change into the repository directory with:
-
-```bash
-cd /path/to/BN-PAH-free-energy-surface-fitting
-```
-
-Before running the analysis, confirm that the four input files are in the selected folder (here, `data/CC2`):
+Before running, verify that the selected theory directory contains the four required files. For example:
 
 ```bash
 ls data/CC2/
 ```
 
-You should see:
+The command first prompts for a level of theory: `eom-ccsdft`, `CC2`, `ADC2`, `PBE0`, `SCAN`, or `revM11`. Press Enter to select `eom-ccsdft`. It then prompts for one or more free-energy models; enter their numbers separated by commas. Every selected model uses the same chosen theory directory.
 
-```text
-PBE0_energies.txt
-qS_energies.txt
-qT_energies.txt
-S0_energies.txt
-```
+For PBE0, revM11, and SCAN, input files are read from `data/TDDFT/<theory>/`. For eom-ccsdft, CC2, and ADC2, they are read from `data/<theory>/`. Results are written to `results/<theory>/`, with model-specific files in `results/<theory>/<model>/`. Directory names are case-sensitive.
 
-Then run the analysis from the repository directory with:
-
-```bash
-bn-pah-fes
-```
-
-First choose one level of theory from the numbered menu: `eom-ccsdft`, `CC2`, `ADC2`, `PBE0`, `SCAN`, or `revM11`. Press Enter to select `eom-ccsdft`. Then select one or more models by entering their numbers separated by commas. Every selected model uses the chosen theory's data.
-
-For PBE0, revM11, and SCAN, the script reads input files from `data/TDDFT/<theory>/`. For eom-ccsdft, CC2, and ADC2, it reads from `data/<theory>/`. It creates `results/<theory>/` for the output. Folder names are case-sensitive. Model-specific results are placed in subfolders named for each model.
-
-The PBE0 autocorrelation plot is saved as `results/<theory>/energy_autocorrelation.png`. Other shared plots are saved in the same folder, and model-specific results in `results/<theory>/<model>/`.
+The PBE0 reference-energy autocorrelation plot is saved as `results/<theory>/energy_autocorrelation.png`. Other shared diagnostics are written to the same directory; model-specific results are written to the model subdirectory.
 
 ## Workflow
 
 `bn-pah-fes` performs the following steps:
 
-1. Reads PBE0, S0, S1, and T1-related energy-coordinate trajectories.
-2. Computes the normalized PBE0 energy autocorrelation using the first `n_samples` values and chooses the first positive lag where it is zero or negative as the stride. The script prints that lag in steps and femtoseconds and saves an ACF plot.
+1. Reads the PBE0 reference-energy, \(S_0\), \(q_S\), and \(q_T\) trajectories.
+2. Computes the normalized autocorrelation of the PBE0 reference-energy trajectory using the first `n_samples` values, then chooses the first positive lag at which it is zero or negative as the sampling stride. The command reports this lag in steps and femtoseconds and saves an ACF plot.
 3. Constructs `q0 = S0 - PBE0` and subsamples all trajectories at indices 0, stride, 2 × stride, and so on.
-4. Builds a reweighted 2D KDE estimate of the empirical free-energy surface.
+4. Builds a reweighted two-dimensional KDE estimate of the empirical free-energy surface in \(q_S,q_T\).
 5. Fits a selected polynomial representation of the 3D free energy in `(q0, qS, qT)` using an L-BFGS-B likelihood optimization.
 6. Numerically integrates over `q0` to obtain `ΔG0(qS,qT)`.
 7. Constructs the singlet and triplet surfaces using `ΔGS = ΔG0 + qS` and `ΔGT = ΔG0 + qT`.
 8. Writes diagnostic data and 2D/3D surface plots to `results/`.
 
-The ACF subtracts the mean, uses an FFT with zero padding, corrects for the number of overlapping pairs, and is normalized to 1 at zero lag. The stride is determined from the data rather than set manually. The first zero-crossing is a practical sampling choice; it does not guarantee statistically independent samples, especially for other coordinates.
+The PBE0 reference-energy ACF subtracts the mean, uses an FFT with zero padding, corrects for the number of overlapping pairs, and is normalized to 1 at zero lag. The stride is determined from this reference-energy trajectory rather than set manually. Its first zero-crossing is a practical sampling choice, not proof that samples are statistically independent—especially for \(q_S\), \(q_T\), or \(q_0\).
 
 The fit automatically chooses the number of points per axis in its 3D normalization grid. It standardizes the sampled coordinates, finds the smallest standard deviation along any correlated direction, and chooses a grid whose largest axis spacing is at most 2.5 times that width, with at least 50 points per axis. The selected size is printed and included in the output filename. This is a heuristic, not a guarantee of a converged fit: check sensitive results by repeating the fit with a finer grid and comparing the fitted surfaces. Automatic selection stops if the estimate exceeds 150 points per axis or the coordinates are degenerate; memory and runtime grow roughly with the cube of the grid size. To choose a grid manually, set `n_grid` in `Parameters` in `src/bn_pah_fes/config.py` to an integer, for example `100`; the default `None` enables automatic selection. The surface plotting grids are configured separately.
 
