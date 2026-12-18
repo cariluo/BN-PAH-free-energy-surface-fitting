@@ -3,12 +3,12 @@ from numpy.testing import assert_allclose
 
 from bn_pah_fes.config import Parameters
 from bn_pah_fes.fitting import _free_energy_parameter_gradient
+from bn_pah_fes.plotting import _project_gap_profile
 from bn_pah_fes.polynomial import (
     polynomial,
     polynomial_basis,
     polynomial_gradient,
 )
-from bn_pah_fes.plotting import _project_gap_profile
 from bn_pah_fes.surfaces import _model_functions
 
 
@@ -49,9 +49,7 @@ def test_cubic_surface_model_is_unsquared() -> None:
     theta = rng.normal(size=20)
     points = rng.normal(size=(3, 3))
 
-    basis, evaluate_free_energy, gradient = _model_functions(
-        Parameters(model="cubic")
-    )
+    basis, evaluate_free_energy, gradient = _model_functions(Parameters(model="cubic"))
 
     assert_allclose(
         evaluate_free_energy(theta, basis(points)),

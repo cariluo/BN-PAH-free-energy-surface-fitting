@@ -1,7 +1,6 @@
 from collections.abc import Callable
 
-from .config import Parameters, THEORY_DATA_DIRS, THEORY_LABELS
-
+from .config import THEORY_DATA_DIRS, THEORY_LABELS, Parameters
 
 MODEL_CHOICES = (
     "harmonic",
@@ -32,7 +31,9 @@ def choose_theory(
                 return choices[index - 1]
         except ValueError:
             pass
-        output_fn(f"Invalid choice: {selection!r}. Enter one number from 1 to {len(choices)}.")
+        output_fn(
+            f"Invalid choice: {selection!r}. Enter one number from 1 to {len(choices)}."
+        )
 
 
 def _choose_options(

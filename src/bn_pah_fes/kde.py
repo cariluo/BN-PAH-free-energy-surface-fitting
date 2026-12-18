@@ -46,9 +46,7 @@ def calculate_kde_surface(data: EnergyData, params: Parameters) -> KDEResult:
         bounds_error=False,
         fill_value=None,
     )
-    sampled_free_energy = interpolator(
-        np.column_stack([data.qT, data.qS])
-    )
+    sampled_free_energy = interpolator(np.column_stack([data.qT, data.qS]))
 
     return KDEResult(
         qS_grid=qS_grid,

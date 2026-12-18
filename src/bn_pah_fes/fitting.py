@@ -7,9 +7,9 @@ from scipy.special import logsumexp
 from .config import Parameters
 from .data import EnergyData
 from .polynomial import (
+    free_energy,
     harmonic_basis,
     harmonic_free_energy,
-    free_energy,
     polynomial,
     polynomial_basis,
     squared_quadratic_plus_cubic_free_energy,
@@ -49,7 +49,9 @@ def _select_n_grid(q_scaled: np.ndarray, params: Parameters) -> int:
     covariance = np.cov(q_scaled, rowvar=False, ddof=0)
     eigenvalues = np.linalg.eigvalsh(covariance)
     if not np.all(np.isfinite(eigenvalues)) or eigenvalues[0] <= 1e-12:
-        raise ValueError("Automatic grid selection requires three nondegenerate coordinates.")
+        raise ValueError(
+            "Automatic grid selection requires three nondegenerate coordinates."
+        )
     narrow_width = np.sqrt(eigenvalues[0])
     box_width = np.max(np.ptp(q_scaled, axis=0)) * (1 + 2 * params.fit_padding_factor)
     # At least 50 points, with axis spacing no more than 2.5 narrow-direction
@@ -88,12 +90,8 @@ def _integration_grid(q_scaled: np.ndarray, params: Parameters, n_grid: int):
     w2[[0, -1]] *= 0.5
     w3[[0, -1]] *= 0.5
 
-    Q1, Q2, Q3 = np.meshgrid(
-        q1_grid, q2_grid, q3_grid, indexing="ij"
-    )
-    q_integration = np.column_stack(
-        [Q1.ravel(), Q2.ravel(), Q3.ravel()]
-    )
+    Q1, Q2, Q3 = np.meshgrid(q1_grid, q2_grid, q3_grid, indexing="ij")
+    q_integration = np.column_stack([Q1.ravel(), Q2.ravel(), Q3.ravel()])
     if params.model in (
         "squared_cubic",
         "squared_quadratic_plus_cubic",
@@ -123,10 +121,12 @@ def _free_energy_parameter_gradient(
         return 2.0 * polynomial_values[:, None] * X
     if model == "squared_quadratic_plus_cubic":
         quadratic = X[:, :10] @ theta[:10]
-        return np.column_stack([
-            2.0 * quadratic[:, None] * X[:, :10],
-            X[:, 10:],
-        ])
+        return np.column_stack(
+            [
+                2.0 * quadratic[:, None] * X[:, :10],
+                X[:, 10:],
+            ]
+        )
     if model in ("cubic", "harmonic"):
         return X
     raise ValueError(f"Unknown free-energy model: {model}")
@@ -180,7 +180,9 @@ def fit_free_energy(
     q_mean = np.mean(q, axis=0)
     q_std = np.std(q, axis=0)
     if not np.all(np.isfinite(q)) or np.any(q_std <= 0):
-        raise ValueError("Fitting coordinates must be finite and have nonzero variance.")
+        raise ValueError(
+            "Fitting coordinates must be finite and have nonzero variance."
+        )
     q_scaled = (q - q_mean) / q_std
 
     if params.model == "squared_cubic":
@@ -207,11 +209,11 @@ def fit_free_energy(
         raise ValueError(f"Unknown free-energy model: {params.model}")
 
     n_grid = _select_n_grid(q_scaled, params)
-    print(f"Integration grid:  {n_grid} points per axis "
-          f"({'automatic' if params.n_grid is None else 'manual'})")
-    X_integration, log_integration_weights = _integration_grid(
-        q_scaled, params, n_grid
+    print(
+        f"Integration grid:  {n_grid} points per axis "
+        f"({'automatic' if params.n_grid is None else 'manual'})"
     )
+    X_integration, log_integration_weights = _integration_grid(q_scaled, params, n_grid)
 
     def negative_log_likelihood(theta):
         """Evaluate the dimensionless negative log-likelihood for ``theta``."""
@@ -225,9 +227,7 @@ def fit_free_energy(
         # Compute log(Z), where Z = integral exp(-beta * G(q)) dq.
         # logsumexp keeps this normalization numerically stable when the
         # Boltzmann factors become very small.
-        log_Z = logsumexp(
-            -params.beta * G_grid + log_integration_weights
-        )
+        log_Z = logsumexp(-params.beta * G_grid + log_integration_weights)
         if not np.isfinite(log_Z):
             return np.inf
 
@@ -244,9 +244,7 @@ def fit_free_energy(
             return np.full(n_parameters, np.nan)
 
         dG_data = _free_energy_parameter_gradient(theta, X, params.model)
-        dG_grid = _free_energy_parameter_gradient(
-            theta, X_integration, params.model
-        )
+        dG_grid = _free_energy_parameter_gradient(theta, X_integration, params.model)
 
         log_weights = -params.beta * G_grid + log_integration_weights
         log_weights -= logsumexp(log_weights)
@@ -264,8 +262,7 @@ def fit_free_energy(
         theta0 = np.asarray(initial_theta, dtype=float)
         if theta0.shape != (n_parameters,):
             raise ValueError(
-                f"initial_theta must have shape ({n_parameters},), "
-                f"got {theta0.shape}"
+                f"initial_theta must have shape ({n_parameters},), got {theta0.shape}"
             )
 
     optimization_history = [negative_log_likelihood(theta0)]
