@@ -10,9 +10,7 @@ env/
 .ipynb_checkpoints/
 
 # Generated analysis output
-*.png
-*.pdf
-*.txt
+results/
 
 # Local/editor files
 .DS_Store
