@@ -796,7 +796,6 @@ def plot_delta_g_contours(
     diag_max = min(QS.max(), QT.max())
     contour = None
 
-    diagonal_line = None
     for index, (ax, surface_data, minimum) in enumerate(
         zip(axes, surfaces, minima, strict=True)
     ):
@@ -833,16 +832,15 @@ def plot_delta_g_contours(
             linewidth=2,
             label=r"$q_T=q_S$" if index == len(axes) - 1 else None,
         )
-        if index == len(axes) - 1:
-            diagonal_line = line
         ax.set_xlabel(r"$q_S$ (eV)", fontsize=20)
         ax.tick_params(axis="both", labelsize=AXIS_TICK_FONTSIZE)
+        if index == len(axes) - 1:
+            ax.legend(loc="best", fontsize=20)
 
     axes[0].set_ylabel(r"$q_T$ (eV)", fontsize=20)
     assert contour is not None
-    assert diagonal_line is not None
-    fig.subplots_adjust(left=0.06, right=0.76, bottom=0.15, top=0.97, wspace=0.12)
-    cbar_axes = fig.add_axes((0.79, 0.15, 0.018, 0.82))
+    fig.subplots_adjust(left=0.06, right=0.84, bottom=0.15, top=0.97, wspace=0.12)
+    cbar_axes = fig.add_axes((0.86, 0.15, 0.018, 0.82))
     cbar = fig.colorbar(
         contour,
         cax=cbar_axes,
@@ -850,12 +848,6 @@ def plot_delta_g_contours(
     )
     cbar.set_label(r"$\Delta G$ (eV)", fontsize=20)
     cbar.ax.tick_params(labelsize=AXIS_TICK_FONTSIZE)
-    fig.legend(
-        handles=[diagonal_line],
-        loc="center left",
-        bbox_to_anchor=(0.83, 0.5),
-        fontsize=20,
-    )
     fig.savefig(
         results_dir / "DeltaG_contours.png",
         dpi=300,
