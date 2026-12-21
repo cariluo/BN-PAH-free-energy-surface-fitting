@@ -802,18 +802,6 @@ def plot_delta_g_contour(
 
     if minimum is not None:
         qS_minimum, qT_minimum, _ = minimum
-        minimum_label = (
-            rf"Continuous minimum: ($q_S$, $q_T$) = "
-            rf"({_to_ev(qS_minimum):.4f}, {_to_ev(qT_minimum):.4f}) eV"
-        )
-        plt.gca().text(
-            0.02,
-            0.98,
-            minimum_label,
-            transform=plt.gca().transAxes,
-            va="top",
-            fontsize=MINIMUM_ANNOTATION_FONTSIZE,
-        )
         if _minimum_is_in_grid(minimum, QS, QT):
             plt.scatter(
                 _to_ev(qS_minimum),
