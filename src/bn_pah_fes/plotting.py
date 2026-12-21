@@ -777,7 +777,6 @@ def plot_delta_g_contour(
     filename: str,
     cbarlabel: str,
     results_dir: Path,
-    samples_in_fit: int,
     minimum: tuple[float, float, float] | None = None,
 ) -> None:
     """Plot a 2D free-energy contour with sampled points and qT=qS."""

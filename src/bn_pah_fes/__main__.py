@@ -180,7 +180,6 @@ def main() -> None:
             "DeltaG0_contour.png",
             r"$\Delta G_0$ (eV)",
             model_results_dir,
-            samples_in_fit,
             minimum=(minima["G0"].qS, minima["G0"].qT, minima["G0"].value),
         )
         plot_delta_g_contour(
@@ -191,7 +190,6 @@ def main() -> None:
             "DeltaGS_contour.png",
             r"$\Delta G_S$ (eV)",
             model_results_dir,
-            samples_in_fit,
             minimum=(minima["GS"].qS, minima["GS"].qT, minima["GS"].value),
         )
         plot_delta_g_contour(
@@ -202,7 +200,6 @@ def main() -> None:
             "DeltaGT_contour.png",
             r"$\Delta G_T$ (eV)",
             model_results_dir,
-            samples_in_fit,
             minimum=(minima["GT"].qS, minima["GT"].qT, minima["GT"].value),
         )
         plot_3d_free_energy_surface(
