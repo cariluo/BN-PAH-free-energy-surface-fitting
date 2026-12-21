@@ -795,7 +795,6 @@ def plot_delta_g_contour(
         _to_ev(q[:, 2]),
         facecolors="white",
         edgecolors="black",
-        label=f"{samples_in_fit} sampled points",
     )
     plt.xlim(*_to_ev([QS.min(), QS.max()]))
     plt.ylim(*_to_ev([QT.min(), QT.max()]))
