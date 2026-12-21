@@ -778,16 +778,21 @@ def plot_delta_g_contour(
     cbarlabel: str,
     results_dir: Path,
     minimum: tuple[float, float, float] | None = None,
+    surface_limits: tuple[float, float] | None = None,
 ) -> None:
     """Plot a 2D free-energy contour with sampled points and qT=qS."""
+    if surface_limits is None:
+        surface_limits = (float(surface_data.min()), float(surface_data.max()))
+    surface_limits_ev = _to_ev(surface_limits)
+    levels = np.linspace(*surface_limits_ev, 31)
+
     plt.figure(figsize=(8, 6))
     contour = plt.contourf(
         _to_ev(QS),
         _to_ev(QT),
         _to_ev(surface_data),
-        levels=30,
-        vmin=0.0,
-        cmap="viridis",
+        levels=levels,
+        cmap=SURFACE_CMAP,
     )
     plt.scatter(
         _to_ev(q[:, 1]),
@@ -827,7 +832,7 @@ def plot_delta_g_contour(
     plt.tick_params(axis="both", labelsize=AXIS_TICK_FONTSIZE)
     cbar = plt.colorbar(
         contour,
-        ticks=_to_ev([0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]),
+        ticks=np.linspace(*surface_limits_ev, 7),
     )
     cbar.set_label(cbarlabel, fontsize=20)
     cbar.ax.tick_params(labelsize=AXIS_TICK_FONTSIZE)

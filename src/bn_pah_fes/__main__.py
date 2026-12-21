@@ -171,6 +171,12 @@ def main() -> None:
                 f"G = {minimum.value:.8f} Ha"
             )
 
+        # Use one absolute free-energy scale for all contour comparisons.
+        contour_limits = (
+            min(G0_surface.min(), GS_surface.min(), GT_surface.min()),
+            max(G0_surface.max(), GS_surface.max(), GT_surface.max()),
+        )
+
         # Plot surfaces
         plot_delta_g_contour(
             QS,
@@ -181,6 +187,7 @@ def main() -> None:
             r"$\Delta G_0$ (eV)",
             model_results_dir,
             minimum=(minima["G0"].qS, minima["G0"].qT, minima["G0"].value),
+            surface_limits=contour_limits,
         )
         plot_delta_g_contour(
             QS,
@@ -191,6 +198,7 @@ def main() -> None:
             r"$\Delta G_S$ (eV)",
             model_results_dir,
             minimum=(minima["GS"].qS, minima["GS"].qT, minima["GS"].value),
+            surface_limits=contour_limits,
         )
         plot_delta_g_contour(
             QS,
@@ -201,6 +209,7 @@ def main() -> None:
             r"$\Delta G_T$ (eV)",
             model_results_dir,
             minimum=(minima["GT"].qS, minima["GT"].qT, minima["GT"].value),
+            surface_limits=contour_limits,
         )
         plot_3d_free_energy_surface(
             QS,
