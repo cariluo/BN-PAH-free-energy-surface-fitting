@@ -108,6 +108,6 @@ def test_singlet_triplet_gap_time_series(tmp_path):
         stride=2,
     )
 
-    plot_singlet_triplet_gap_time_series(data, tmp_path)
+    plot_singlet_triplet_gap_time_series(data, tmp_path, time_step_fs=0.5)
 
     assert (tmp_path / "singlet_triplet_gap_time_series.png").is_file()
