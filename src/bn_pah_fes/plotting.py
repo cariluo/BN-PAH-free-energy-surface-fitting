@@ -769,44 +769,50 @@ def plot_3d_free_energy_surface(
     print(f"Saved {results_dir / filename}")
 
 
-def plot_delta_g_contour(
+def plot_delta_g_contours(
     QS: np.ndarray,
     QT: np.ndarray,
-    surface_data: np.ndarray,
+    surfaces: tuple[np.ndarray, np.ndarray, np.ndarray],
     q: np.ndarray,
-    filename: str,
-    cbarlabel: str,
     results_dir: Path,
-    minimum: tuple[float, float, float] | None = None,
+    minima: tuple[
+        tuple[float, float, float] | None,
+        tuple[float, float, float] | None,
+        tuple[float, float, float] | None,
+    ] = (None, None, None),
     surface_limits: tuple[float, float] | None = None,
 ) -> None:
-    """Plot a 2D free-energy contour with sampled points and qT=qS."""
+    """Plot the G0, GS, and GT contours together on a shared color scale."""
     if surface_limits is None:
-        surface_limits = (float(surface_data.min()), float(surface_data.max()))
+        surface_limits = (
+            min(float(surface.min()) for surface in surfaces),
+            max(float(surface.max()) for surface in surfaces),
+        )
     surface_limits_ev = _to_ev(surface_limits)
     levels = np.linspace(*surface_limits_ev, 31)
 
-    plt.figure(figsize=(8, 6))
-    contour = plt.contourf(
-        _to_ev(QS),
-        _to_ev(QT),
-        _to_ev(surface_data),
-        levels=levels,
-        cmap=SURFACE_CMAP,
-    )
-    plt.scatter(
-        _to_ev(q[:, 1]),
-        _to_ev(q[:, 2]),
-        facecolors="white",
-        edgecolors="black",
-    )
-    plt.xlim(*_to_ev([QS.min(), QS.max()]))
-    plt.ylim(*_to_ev([QT.min(), QT.max()]))
+    fig, axes = plt.subplots(1, 3, figsize=(21, 6), sharex=True, sharey=True)
+    diag_min = max(QS.min(), QT.min())
+    diag_max = min(QS.max(), QT.max())
+    contour = None
 
-    if minimum is not None:
-        qS_minimum, qT_minimum, _ = minimum
-        if _minimum_is_in_grid(minimum, QS, QT):
-            plt.scatter(
+    for ax, surface_data, minimum in zip(axes, surfaces, minima, strict=True):
+        contour = ax.contourf(
+            _to_ev(QS),
+            _to_ev(QT),
+            _to_ev(surface_data),
+            levels=levels,
+            cmap=SURFACE_CMAP,
+        )
+        ax.scatter(
+            _to_ev(q[:, 1]),
+            _to_ev(q[:, 2]),
+            facecolors="white",
+            edgecolors="black",
+        )
+        if minimum is not None and _minimum_is_in_grid(minimum, QS, QT):
+            qS_minimum, qT_minimum, _ = minimum
+            ax.scatter(
                 _to_ev(qS_minimum),
                 _to_ev(qT_minimum),
                 marker="*",
@@ -816,27 +822,32 @@ def plot_delta_g_contour(
                 linewidths=1.0,
                 zorder=5,
             )
-    diag_min = max(QS.min(), QT.min())
-    diag_max = min(QS.max(), QT.max())
-    plt.plot(
-        _to_ev([diag_min, diag_max]),
-        _to_ev([diag_min, diag_max]),
-        color="white",
-        linestyle="--",
-        linewidth=2,
-        label=r"$q_T=q_S$",
-    )
-    plt.legend(loc="best", fontsize=20)
-    plt.xlabel(r"$q_S$ (eV)", fontsize=20)
-    plt.ylabel(r"$q_T$ (eV)", fontsize=20)
-    plt.tick_params(axis="both", labelsize=AXIS_TICK_FONTSIZE)
-    cbar = plt.colorbar(
+        ax.plot(
+            _to_ev([diag_min, diag_max]),
+            _to_ev([diag_min, diag_max]),
+            color="white",
+            linestyle="--",
+            linewidth=2,
+            label=r"$q_T=q_S$",
+        )
+        ax.set_xlabel(r"$q_S$ (eV)", fontsize=20)
+        ax.tick_params(axis="both", labelsize=AXIS_TICK_FONTSIZE)
+        ax.legend(loc="best", fontsize=20)
+
+    axes[0].set_ylabel(r"$q_T$ (eV)", fontsize=20)
+    assert contour is not None
+    cbar = fig.colorbar(
         contour,
+        ax=axes,
         ticks=np.linspace(*surface_limits_ev, 7),
     )
-    cbar.set_label(cbarlabel, fontsize=20)
+    cbar.set_label(r"$\Delta G$ (eV)", fontsize=20)
     cbar.ax.tick_params(labelsize=AXIS_TICK_FONTSIZE)
-    plt.tight_layout()
-    plt.savefig(results_dir / filename, dpi=300, bbox_inches="tight")
-    plt.close()
-    print(f"Saved {results_dir / filename}")
+    fig.subplots_adjust(wspace=0.12)
+    fig.savefig(
+        results_dir / "DeltaG_contours.png",
+        dpi=300,
+        bbox_inches="tight",
+    )
+    plt.close(fig)
+    print(f"Saved {results_dir / 'DeltaG_contours.png'}")
