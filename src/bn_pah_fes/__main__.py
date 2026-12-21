@@ -15,7 +15,7 @@ def main() -> None:
         MODEL_TITLE_LABELS,
         plot_3d_free_energy_surface,
         plot_coordinate_time_series,
-        plot_delta_g_contour,
+        plot_delta_g_contours,
         plot_energy_correlation,
         plot_fit_free_energy_history,
         plot_kde_surface,
@@ -177,38 +177,18 @@ def main() -> None:
             max(G0_surface.max(), GS_surface.max(), GT_surface.max()),
         )
 
-        # Plot surfaces
-        plot_delta_g_contour(
+        # Plot fitted surfaces together for direct comparison.
+        plot_delta_g_contours(
             QS,
             QT,
-            G0_surface,
+            (G0_surface, GS_surface, GT_surface),
             q,
-            "DeltaG0_contour.png",
-            r"$\Delta G_0$ (eV)",
             model_results_dir,
-            minimum=(minima["G0"].qS, minima["G0"].qT, minima["G0"].value),
-            surface_limits=contour_limits,
-        )
-        plot_delta_g_contour(
-            QS,
-            QT,
-            GS_surface,
-            q,
-            "DeltaGS_contour.png",
-            r"$\Delta G_S$ (eV)",
-            model_results_dir,
-            minimum=(minima["GS"].qS, minima["GS"].qT, minima["GS"].value),
-            surface_limits=contour_limits,
-        )
-        plot_delta_g_contour(
-            QS,
-            QT,
-            GT_surface,
-            q,
-            "DeltaGT_contour.png",
-            r"$\Delta G_T$ (eV)",
-            model_results_dir,
-            minimum=(minima["GT"].qS, minima["GT"].qT, minima["GT"].value),
+            minima=(
+                (minima["G0"].qS, minima["G0"].qT, minima["G0"].value),
+                (minima["GS"].qS, minima["GS"].qT, minima["GS"].value),
+                (minima["GT"].qS, minima["GT"].qT, minima["GT"].value),
+            ),
             surface_limits=contour_limits,
         )
         plot_3d_free_energy_surface(
