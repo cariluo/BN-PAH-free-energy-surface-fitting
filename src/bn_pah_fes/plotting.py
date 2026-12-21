@@ -777,7 +777,6 @@ def plot_delta_g_contour(
     filename: str,
     cbarlabel: str,
     results_dir: Path,
-    samples_in_fit: int,
     minimum: tuple[float, float, float] | None = None,
 ) -> None:
     """Plot a 2D free-energy contour with sampled points and qT=qS."""
@@ -795,25 +794,12 @@ def plot_delta_g_contour(
         _to_ev(q[:, 2]),
         facecolors="white",
         edgecolors="black",
-        label=f"{samples_in_fit} sampled points",
     )
     plt.xlim(*_to_ev([QS.min(), QS.max()]))
     plt.ylim(*_to_ev([QT.min(), QT.max()]))
 
     if minimum is not None:
         qS_minimum, qT_minimum, _ = minimum
-        minimum_label = (
-            rf"Continuous minimum: ($q_S$, $q_T$) = "
-            rf"({_to_ev(qS_minimum):.4f}, {_to_ev(qT_minimum):.4f}) eV"
-        )
-        plt.gca().text(
-            0.02,
-            0.98,
-            minimum_label,
-            transform=plt.gca().transAxes,
-            va="top",
-            fontsize=MINIMUM_ANNOTATION_FONTSIZE,
-        )
         if _minimum_is_in_grid(minimum, QS, QT):
             plt.scatter(
                 _to_ev(qS_minimum),
