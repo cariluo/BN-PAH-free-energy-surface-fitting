@@ -824,7 +824,7 @@ def plot_delta_g_contours(
                 linewidths=1.0,
                 zorder=5,
             )
-        (line,) = ax.plot(
+        ax.plot(
             _to_ev([diag_min, diag_max]),
             _to_ev([diag_min, diag_max]),
             color="white",
