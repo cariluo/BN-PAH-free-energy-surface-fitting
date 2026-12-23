@@ -4,12 +4,12 @@ from typing import Literal
 
 THEORY_LABELS = {
     "eom-ccsdft": "EOM-CCSD(fT)/def2-svp",
-    "eom-ccsdft-def2-tzvp": "EOM-CCSD(fT)/def2-tzvp",
     "CC2": "CC2/def2-tzvp",
     "ADC2": "ADC2/def2-tzvp",
     "PBE0": "PBE0/def2-tzvp",
     "SCAN": "SCAN/def2-tzvp",
     "revM11": "revM11/def2-tzvp",
+    "eom-ccsdft-def2-tzvp": "EOM-CCSD(fT)/def2-tzvp",
 }
 
 # Paths are relative to the repository root, like the results directory.
