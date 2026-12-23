@@ -9,14 +9,18 @@ THEORY_LABELS = {
     "PBE0": "PBE0/def2-tzvp",
     "SCAN": "SCAN/def2-tzvp",
     "revM11": "revM11/def2-tzvp",
+    "eom-ccsdft-def2-tzvp": "EOM-CCSD(fT)/def2-tzvp",
 }
 
 # Paths are relative to the repository root, like the results directory.
 THEORY_DATA_DIRS = {
-    theory: Path("data")
-    / ("TDDFT" if theory in {"PBE0", "revM11", "SCAN"} else "")
-    / theory
-    for theory in THEORY_LABELS
+    "eom-ccsdft": Path("data/eom-ccsdft/def2-svp"),
+    "eom-ccsdft-def2-tzvp": Path("data/eom-ccsdft/def2-tzvp"),
+    "CC2": Path("data/CC2"),
+    "ADC2": Path("data/ADC2"),
+    "PBE0": Path("data/TDDFT/PBE0"),
+    "SCAN": Path("data/TDDFT/SCAN"),
+    "revM11": Path("data/TDDFT/revM11"),
 }
 
 

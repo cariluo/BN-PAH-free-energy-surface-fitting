@@ -9,7 +9,8 @@ from bn_pah_fes.config import Parameters
 @pytest.mark.parametrize(
     "theory, input_dir",
     [
-        ("eom-ccsdft", "data/eom-ccsdft"),
+        ("eom-ccsdft", "data/eom-ccsdft/def2-svp"),
+        ("eom-ccsdft-def2-tzvp", "data/eom-ccsdft/def2-tzvp"),
         ("CC2", "data/CC2"),
         ("ADC2", "data/ADC2"),
         ("PBE0", "data/TDDFT/PBE0"),
