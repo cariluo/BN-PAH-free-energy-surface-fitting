@@ -33,6 +33,8 @@ The analysis uses four one-column trajectories for each selected level of theory
 BN-PAH-free-energy-surface-fitting/
 ├── data/
 │   ├── eom-ccsdft/
+│   │   ├── def2-svp/
+│   │   └── def2-tzvp/
 │   ├── CC2/
 │   ├── ADC2/
 │   └── TDDFT/
@@ -71,9 +73,9 @@ Before running, verify that the selected theory directory contains the four requ
 ls data/CC2/
 ```
 
-The command first prompts for a level of theory: `eom-ccsdft`, `CC2`, `ADC2`, `PBE0`, `SCAN`, or `revM11`. Press Enter to select `eom-ccsdft`. It then prompts for one or more free-energy models; enter their numbers separated by commas. Every selected model uses the same chosen theory directory.
+The command first prompts for a level of theory: `eom-ccsdft` (def2-svp), `eom-ccsdft-def2-tzvp`, `CC2`, `ADC2`, `PBE0`, `SCAN`, or `revM11`. Press Enter to select the def2-svp EOM-CCSD(fT) data. It then prompts for one or more free-energy models; enter their numbers separated by commas. Every selected model uses the same chosen theory directory.
 
-For PBE0, revM11, and SCAN, input files are read from `data/TDDFT/<theory>/`. For eom-ccsdft, CC2, and ADC2, they are read from `data/<theory>/`. Results are written to `results/<theory>/`, with model-specific files in `results/<theory>/<model>/`. Directory names are case-sensitive.
+For PBE0, revM11, and SCAN, input files are read from `data/TDDFT/<theory>/`. The EOM-CCSD(fT) choices read from `data/eom-ccsdft/def2-svp/` and `data/eom-ccsdft/def2-tzvp/`; CC2 and ADC2 are read from `data/<theory>/`. Results are written to `results/<theory>/`, with model-specific files in `results/<theory>/<model>/`. Directory names are case-sensitive.
 
 The PBE0 reference-energy autocorrelation plot is saved as `results/<theory>/energy_autocorrelation.png`. Other shared diagnostics are written to the same directory; model-specific results are written to the model subdirectory.
 
