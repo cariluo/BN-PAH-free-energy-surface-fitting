@@ -9,7 +9,7 @@ def test_choose_theory_defaults_to_eom_ccsdft():
 
 
 def test_choose_theory_reprompts_and_selects_exactly_one():
-    responses = iter(["0", "2,3", "7", "3"])
+    responses = iter(["0", "2,3", "8", "3"])
     output = []
     assert (
         choose_theory(input_fn=lambda prompt: next(responses), output_fn=output.append)
